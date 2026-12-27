@@ -24,7 +24,6 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Ocultar barra de scroll en categorías horizontales */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -33,7 +32,6 @@
             scrollbar-width: none;
         }
 
-        /* Animación suave para tarjetas nuevas en cocina */
         @keyframes pulseBorder {
             0%, 100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.35); }
             50% { box-shadow: 0 0 0 6px rgba(234, 88, 12, 0); }
@@ -42,7 +40,6 @@
             animation: pulseBorder 2s infinite;
         }
 
-        /* Estilos exclusivos para impresión de recibos térmicos (58mm / 80mm) */
         #print-receipt-area {
             display: none;
         }
@@ -93,7 +90,6 @@
                 </div>
             </div>
 
-            <!-- Botón de sonido para cocina y acceso rápido -->
             <div class="flex items-center gap-2">
                 <button id="btn-sound-toggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold" title="Sonido de alertas en cocina">
                     <span id="sound-icon">🔊</span>
@@ -110,13 +106,11 @@
         <!-- VISTA 1: TOMAR PEDIDO (POS)                -->
         <!-- ========================================== -->
         <section id="view-pos" class="space-y-4">
-            <!-- Datos rápidos del pedido -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
                         <span>📝</span> Datos del Pedido
                     </h2>
-                    <!-- Tipo de pedido: Mesa o Para Llevar -->
                     <div class="flex bg-slate-100 p-1 rounded-xl">
                         <button type="button" id="type-mesa" onclick="setOrderType('Mesa')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-red-600 shadow-sm">
                             🍽️ En Mesa
@@ -145,9 +139,7 @@
             </div>
 
             <!-- Filtro de categorías del menú -->
-            <div class="flex gap-2 overflow-x-auto no-scrollbar py-1" id="category-tabs">
-                <!-- Se genera dinámicamente -->
-            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar py-1" id="category-tabs"></div>
 
             <!-- Buscador rápido de platos -->
             <div class="relative">
@@ -156,9 +148,7 @@
             </div>
 
             <!-- Cuadrícula de platos -->
-            <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                <!-- Se genera dinámicamente -->
-            </div>
+            <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
         </section>
 
         <!-- ========================================== -->
@@ -182,17 +172,13 @@
                 </div>
             </div>
 
-            <!-- Lista de comandas para cocina -->
-            <div id="kitchen-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Se genera dinámicamente -->
-            </div>
+            <div id="kitchen-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- ========================================== -->
         <!-- VISTA 3: GESTIÓN DE VENTAS Y RECIBOS       -->
         <!-- ========================================== -->
         <section id="view-sales" class="hidden space-y-4">
-            <!-- Tarjetas de resumen del día -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
                     <p class="text-xs font-semibold text-slate-500">Ventas de Hoy</p>
@@ -212,15 +198,11 @@
                 </div>
             </div>
 
-            <!-- Resumen por forma de pago -->
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
                 <h3 class="font-bold text-sm text-slate-700 mb-3">💰 Desglose de Hoy por Forma de Pago</h3>
-                <div id="payment-breakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                    <!-- Dinámico -->
-                </div>
+                <div id="payment-breakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
             </div>
 
-            <!-- Historial de ventas -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                     <h3 class="font-bold text-slate-800 flex items-center gap-2">
@@ -233,9 +215,7 @@
                         </select>
                     </div>
                 </div>
-                <div id="sales-list" class="divide-y divide-slate-100">
-                    <!-- Dinámico -->
-                </div>
+                <div id="sales-list" class="divide-y divide-slate-100"></div>
             </div>
         </section>
 
@@ -253,14 +233,12 @@
                 </button>
             </div>
 
-            <div id="admin-menu-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- Dinámico -->
-            </div>
+            <div id="admin-menu-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </section>
 
     </main>
 
-    <!-- BARRA FLOTANTE DEL CARRITO (Solo visible en Vista POS cuando hay platos seleccionados) -->
+    <!-- BARRA FLOTANTE DEL CARRITO -->
     <div id="floating-cart-bar" class="hidden fixed bottom-20 left-0 right-0 z-30 px-3 pointer-events-none">
         <div class="max-w-5xl mx-auto pointer-events-auto">
             <button onclick="openCartModal()" class="w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white rounded-2xl p-3.5 shadow-xl flex items-center justify-between transition border border-slate-700">
@@ -278,7 +256,7 @@
         </div>
     </div>
 
-    <!-- NAVEGACIÓN INFERIOR (MÓVIL Y DESKTOP) -->
+    <!-- NAVEGACIÓN INFERIOR -->
     <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
         <div class="max-w-5xl mx-auto grid grid-cols-4 h-16">
             <button onclick="switchTab('pos')" id="nav-pos" class="flex flex-col items-center justify-center gap-1 text-red-600 font-bold transition">
@@ -301,9 +279,7 @@
         </div>
     </nav>
 
-    <!-- ========================================== -->
-    <!-- MODAL: RESUMEN DEL CARRITO Y ENVÍO         -->
-    <!-- ========================================== -->
+    <!-- MODAL: RESUMEN DEL CARRITO Y ENVÍO -->
     <div id="modal-cart" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -315,11 +291,8 @@
             </div>
 
             <div class="p-4 overflow-y-auto flex-1 space-y-3">
-                <div id="cart-items-list" class="space-y-2.5">
-                    <!-- Dinámico -->
-                </div>
+                <div id="cart-items-list" class="space-y-2.5"></div>
 
-                <!-- Notas generales para cocina -->
                 <div class="pt-2">
                     <label for="order-notes" class="block text-xs font-bold text-slate-600 mb-1">Notas para Cocina (Opcional)</label>
                     <textarea id="order-notes" rows="2" placeholder="Ej: Sin cebolla, salsa aparte, bien caliente..." class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-red-500 outline-none text-sm"></textarea>
@@ -346,9 +319,7 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: VISTA PREVIA E IMPRESIÓN DE RECIBO  -->
-    <!-- ========================================== -->
+    <!-- MODAL: VISTA PREVIA E IMPRESIÓN DE RECIBO -->
     <div id="modal-receipt" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -356,11 +327,8 @@
                 <button onclick="closeReceiptModal()" class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
             </div>
 
-            <!-- Ticket visual -->
             <div class="p-5 overflow-y-auto bg-slate-100 flex justify-center">
-                <div id="receipt-preview-box" class="bg-white w-full max-w-[300px] p-4 rounded-xl shadow-sm border border-slate-200 font-mono text-xs text-slate-800 leading-relaxed">
-                    <!-- Dinámico -->
-                </div>
+                <div id="receipt-preview-box" class="bg-white w-full max-w-[300px] p-4 rounded-xl shadow-sm border border-slate-200 font-mono text-xs text-slate-800 leading-relaxed"></div>
             </div>
 
             <div class="p-4 bg-white border-t border-slate-100 grid grid-cols-2 gap-2.5">
@@ -374,9 +342,7 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL: AGREGAR / EDITAR PLATO DEL MENÚ     -->
-    <!-- ========================================== -->
+    <!-- MODAL: AGREGAR / EDITAR PLATO DEL MENÚ -->
     <div id="modal-dish" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
             <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -419,9 +385,7 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL PERSONALIZADO DE CONFIRMACIÓN        -->
-    <!-- ========================================== -->
+    <!-- MODAL PERSONALIZADO DE CONFIRMACIÓN -->
     <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center space-y-4">
             <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto">⚠️</div>
@@ -471,17 +435,27 @@
         ];
 
         // ==========================================
-        // ESTADO GLOBAL DE LA APLICACIÓN
+        // CONFIGURACIÓN DE FIREBASE DE PEPE CANGREJO
+        // ==========================================
+        const PEPE_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyA2pY834x7IpSopgz5oHXhGt2S6I0t39mA",
+            authDomain: "pepe-cangrejo.firebaseapp.com",
+            projectId: "pepe-cangrejo",
+            storageBucket: "pepe-cangrejo.firebasestorage.app",
+            messagingSenderId: "416629116150",
+            appId: "1:416629116150:web:10a32bf2e19ad45a9270d7"
+        };
+
+        // ==========================================
+        // ESTADO GLOBAL
         // ==========================================
         let db = null;
         let auth = null;
-        let currentUser = null;
         let isCloudActive = false;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pepe-cangrejo-app';
 
         let menuItems = [...DEFAULT_MENU];
         let orders = [];
-        let cart = {}; // { dishId: { ...dish, qty } }
+        let cart = {};
         let selectedCategory = 'Todos';
         let orderType = 'Mesa';
         let kitchenFilter = 'activos';
@@ -493,17 +467,88 @@
         let confirmCallback = null;
 
         // ==========================================
-        // INICIALIZACIÓN DE BASE DE DATOS EN LA NUBE
+        // UTILIDADES
         // ==========================================
-        const PEPE_FIREBASE_CONFIG = {
-            apiKey: "AIzaSyA2pY834x7IpSopgz5oHXhGt2S6I0t39mA",
-            authDomain: "pepe-cangrejo.firebaseapp.com",
-            projectId: "pepe-cangrejo",
-            storageBucket: "pepe-cangrejo.firebasestorage.app",
-            messagingSenderId: "416629116150",
-            appId: "1:416629116150:web:10a32bf2e19ad45a9270d7"
-        };
+        function formatMoney(num) {
+            return '$' + (Number(num) || 0).toFixed(2);
+        }
 
+        function formatTime(isoString) {
+            const d = new Date(isoString);
+            return d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatDateTime(isoString) {
+            const d = new Date(isoString);
+            return d.toLocaleString('es-EC', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function isToday(isoString) {
+            const d = new Date(isoString);
+            const now = new Date();
+            return d.getDate() === now.getDate() &&
+                   d.getMonth() === now.getMonth() &&
+                   d.getFullYear() === now.getFullYear();
+        }
+
+        function showToast(msg, icon = '✅') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2600);
+        }
+
+        function playKitchenAlert() {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "8n", now);
+                synth.triggerAttackRelease("E5", "8n", now + 0.14);
+                synth.triggerAttackRelease("G5", "4n", now + 0.28);
+            } catch (e) {
+                console.warn('No se pudo reproducir sonido:', e);
+            }
+        }
+
+        // ==========================================
+        // ALMACENAMIENTO LOCAL (RESPALDO)
+        // ==========================================
+        function loadLocalData() {
+            try {
+                const savedMenu = localStorage.getItem('pepe_menu_v1');
+                if (savedMenu) menuItems = JSON.parse(savedMenu);
+                const savedOrders = localStorage.getItem('pepe_orders_v1');
+                if (savedOrders) orders = JSON.parse(savedOrders);
+            } catch (e) {
+                console.warn('Error cargando respaldo local:', e);
+            }
+        }
+
+        function saveLocalData() {
+            try {
+                localStorage.setItem('pepe_menu_v1', JSON.stringify(menuItems));
+                localStorage.setItem('pepe_orders_v1', JSON.stringify(orders));
+            } catch (e) {
+                console.warn('Error guardando respaldo local:', e);
+            }
+        }
+
+        // ==========================================
+        // CONEXIÓN EN TIEMPO REAL CON FIREBASE
+        // ==========================================
         async function initCloudSync() {
             const dot = document.getElementById('sync-dot');
             const statusText = document.getElementById('sync-status');
@@ -516,4 +561,841 @@
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
-// ... existing code ... -->
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                isCloudActive = true;
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block shadow-[0_0_6px_#34d399]';
+                statusText.textContent = 'Sincronizado en vivo';
+
+                // Escuchar pedidos en tiempo real
+                const ordersRef = collection(db, 'pepe_cangrejo_orders');
+                onSnapshot(ordersRef, (snapshot) => {
+                    const cloudOrders = [];
+                    let hasNewPending = false;
+
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        cloudOrders.push({ id: docSnap.id, ...data });
+                        if (initialLoadDone && !knownOrderIds.has(docSnap.id) && data.status === 'pendiente') {
+                            hasNewPending = true;
+                        }
+                        knownOrderIds.add(docSnap.id);
+                    });
+
+                    cloudOrders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                    orders = cloudOrders;
+                    saveLocalData();
+
+                    if (hasNewPending) {
+                        playKitchenAlert();
+                        showToast('¡Nuevo pedido recibido en cocina!', '🔔');
+                    }
+
+                    initialLoadDone = true;
+                    renderAll();
+                }, (err) => {
+                    console.error('Error escuchando pedidos:', err);
+                    dot.className = 'w-2 h-2 rounded-full bg-amber-300 inline-block';
+                    statusText.textContent = 'Modo local activo';
+                    isCloudActive = false;
+                });
+
+                // Escuchar menú en tiempo real
+                const menuRef = collection(db, 'pepe_cangrejo_menu');
+                onSnapshot(menuRef, (snapshot) => {
+                    if (snapshot.empty) {
+                        // Subir menú inicial la primera vez
+                        DEFAULT_MENU.forEach((item) => {
+                            setDoc(doc(db, 'pepe_cangrejo_menu', item.id), item).catch(() => {});
+                        });
+                    } else {
+                        const cloudMenu = [];
+                        snapshot.forEach((docSnap) => {
+                            cloudMenu.push({ id: docSnap.id, ...docSnap.data() });
+                        });
+                        cloudMenu.sort((a, b) => a.name.localeCompare(b.name));
+                        menuItems = cloudMenu;
+                        saveLocalData();
+                        renderCategoryTabs();
+                        renderMenuGrid();
+                        renderAdminMenu();
+                    }
+                }, (err) => {
+                    console.warn('Error escuchando menú:', err);
+                });
+
+            } catch (error) {
+                console.error('Fallo conexión Firebase, usando modo local:', error);
+                isCloudActive = false;
+                dot.className = 'w-2 h-2 rounded-full bg-amber-300 inline-block';
+                statusText.textContent = 'Modo local activo';
+            }
+        }
+
+        // ==========================================
+        // NAVEGACIÓN Y CONTROLES GENERALES
+        // ==========================================
+        window.switchTab = function(tab) {
+            activeTab = tab;
+            const views = ['pos', 'kitchen', 'sales', 'menu'];
+            views.forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                const navBtn = document.getElementById(`nav-${v}`);
+                if (v === tab) {
+                    section.classList.remove('hidden');
+                    navBtn.classList.add('text-red-600', 'font-bold');
+                    navBtn.classList.remove('text-slate-500', 'font-medium');
+                } else {
+                    section.classList.add('hidden');
+                    navBtn.classList.remove('text-red-600', 'font-bold');
+                    navBtn.classList.add('text-slate-500', 'font-medium');
+                }
+            });
+
+            updateFloatingCart();
+            if (tab === 'kitchen') renderKitchenView();
+            if (tab === 'sales') renderSalesView();
+            if (tab === 'menu') renderAdminMenu();
+        };
+
+        window.toggleSound = function() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('sound-label').textContent = soundEnabled ? 'Sonido ON' : 'Sonido OFF';
+            if (soundEnabled) {
+                playKitchenAlert();
+                showToast('Alertas sonoras activadas', '🔊');
+            } else {
+                showToast('Alertas sonoras silenciadas', '🔇');
+            }
+        };
+
+        window.setOrderType = function(type) {
+            orderType = type;
+            const btnMesa = document.getElementById('type-mesa');
+            const btnLlevar = document.getElementById('type-llevar');
+            const label = document.getElementById('customer-label');
+            const input = document.getElementById('order-customer');
+
+            if (type === 'Mesa') {
+                btnMesa.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-red-600 shadow-sm';
+                btnLlevar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-500';
+                label.textContent = 'Mesa o Nombre del Cliente';
+                input.placeholder = 'Ej: Mesa 4 o Juan Pérez';
+            } else {
+                btnLlevar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-red-600 shadow-sm';
+                btnMesa.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-500';
+                label.textContent = 'Nombre para Llevar';
+                input.placeholder = 'Ej: María (Para Llevar)';
+            }
+        };
+
+        // ==========================================
+        // VISTA 1: POS (MENÚ Y CARRITO)
+        // ==========================================
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            const cats = ['Todos', ...new Set(menuItems.map(m => m.category))];
+            container.innerHTML = cats.map(cat => {
+                const active = cat === selectedCategory;
+                return `
+                    <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+                        class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold transition ${active ? 'bg-red-600 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectCategory = function(cat) {
+            selectedCategory = cat;
+            renderCategoryTabs();
+            renderMenuGrid();
+        };
+
+        window.clearSearch = function() {
+            document.getElementById('menu-search').value = '';
+            renderMenuGrid();
+        };
+
+        window.renderMenuGrid = function() {
+            const grid = document.getElementById('menu-grid');
+            const searchInput = document.getElementById('menu-search');
+            const query = (searchInput.value || '').toLowerCase().trim();
+            const clearBtn = document.getElementById('btn-clear-search');
+
+            if (query) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+
+            const filtered = menuItems.filter(item => {
+                const matchCat = selectedCategory === 'Todos' || item.category === selectedCategory;
+                const matchQuery = !query || item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+                return matchCat && matchQuery && item.available !== false;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-200">
+                        <p class="text-2xl mb-1">🦀</p>
+                        <p class="text-sm font-bold text-slate-600">No se encontraron platos</p>
+                        <p class="text-xs text-slate-400">Prueba con otra categoría o palabra.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const qty = cart[item.id] ? cart[item.id].qty : 0;
+                return `
+                    <div class="bg-white rounded-2xl p-3 shadow-sm border ${qty > 0 ? 'border-red-500 ring-2 ring-red-100' : 'border-slate-200/80'} flex flex-col justify-between transition">
+                        <div onclick="addToCart('${item.id}')" class="cursor-pointer">
+                            <div class="flex items-start justify-between gap-1 mb-1.5">
+                                <span class="text-2xl leading-none">${item.emoji || '🍽️'}</span>
+                                <span class="text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg">${formatMoney(item.price)}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800 text-xs sm:text-sm leading-snug line-clamp-2">${item.name}</h3>
+                            <p class="text-[10px] text-slate-400 mt-0.5">${item.category}</p>
+                        </div>
+
+                        <div class="mt-3 pt-2 border-t border-slate-100">
+                            ${qty === 0 ? `
+                                <button onclick="addToCart('${item.id}')" class="w-full py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 active:scale-95 text-slate-700 text-xs font-bold transition">
+                                    + Agregar
+                                </button>
+                            ` : `
+                                <div class="flex items-center justify-between gap-1">
+                                    <button onclick="updateCartQty('${item.id}', -1)" class="w-8 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 font-black text-slate-700">−</button>
+                                    <span class="font-black text-sm text-red-600">${qty}</span>
+                                    <button onclick="updateCartQty('${item.id}', 1)" class="w-8 h-7 rounded-lg bg-red-600 hover:bg-red-700 active:scale-95 font-black text-white">+</button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.addToCart = function(dishId) {
+            const dish = menuItems.find(m => m.id === dishId);
+            if (!dish) return;
+            if (!cart[dishId]) {
+                cart[dishId] = { ...dish, qty: 1 };
+            } else {
+                cart[dishId].qty += 1;
+            }
+            renderMenuGrid();
+            updateFloatingCart();
+        };
+
+        window.updateCartQty = function(dishId, delta) {
+            if (!cart[dishId]) return;
+            cart[dishId].qty += delta;
+            if (cart[dishId].qty <= 0) {
+                delete cart[dishId];
+            }
+            renderMenuGrid();
+            updateFloatingCart();
+            if (!document.getElementById('modal-cart').classList.contains('hidden')) {
+                renderCartModalItems();
+            }
+        };
+
+        function getCartSummary() {
+            const items = Object.values(cart);
+            const count = items.reduce((sum, i) => sum + i.qty, 0);
+            const total = items.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            return { items, count, total };
+        }
+
+        function updateFloatingCart() {
+            const bar = document.getElementById('floating-cart-bar');
+            const { count, total } = getCartSummary();
+            if (count > 0 && activeTab === 'pos') {
+                bar.classList.remove('hidden');
+                document.getElementById('cart-count-badge').textContent = count;
+                document.getElementById('cart-total-badge').textContent = formatMoney(total);
+            } else {
+                bar.classList.add('hidden');
+            }
+        }
+
+        window.openCartModal = function() {
+            const { count } = getCartSummary();
+            if (count === 0) return;
+            renderCartModalItems();
+            document.getElementById('modal-cart').classList.remove('hidden');
+        };
+
+        window.closeCartModal = function() {
+            document.getElementById('modal-cart').classList.add('hidden');
+        };
+
+        function renderCartModalItems() {
+            const { items, total } = getCartSummary();
+            const list = document.getElementById('cart-items-list');
+            const customer = document.getElementById('order-customer').value.trim() || 'Cliente General';
+            const payment = document.getElementById('order-payment').value;
+
+            document.getElementById('cart-modal-subtitle').textContent = `${orderType} • ${customer} • ${payment}`;
+            document.getElementById('cart-modal-total').textContent = formatMoney(total);
+
+            if (items.length === 0) {
+                closeCartModal();
+                return;
+            }
+
+            list.innerHTML = items.map(item => `
+                <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-sm text-slate-800 truncate">${item.emoji || '🍽️'} ${item.name}</p>
+                        <p class="text-xs text-slate-500">${formatMoney(item.price)} c/u</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-bold text-slate-700">−</button>
+                        <span class="font-black text-sm w-5 text-center">${item.qty}</span>
+                        <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-red-600 text-white font-bold">+</button>
+                    </div>
+                    <div class="w-16 text-right font-extrabold text-sm text-slate-800">
+                        ${formatMoney(item.price * item.qty)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.clearCart = function() {
+            cart = {};
+            document.getElementById('order-notes').value = '';
+            closeCartModal();
+            renderMenuGrid();
+            updateFloatingCart();
+        };
+
+        window.submitOrder = async function(shouldPrint) {
+            const { items, total } = getCartSummary();
+            if (items.length === 0) return;
+
+            const customerInput = document.getElementById('order-customer');
+            const paymentSelect = document.getElementById('order-payment');
+            const notesInput = document.getElementById('order-notes');
+
+            const nextNumber = orders.length > 0
+                ? Math.max(...orders.map(o => Number(o.orderNumber) || 0)) + 1
+                : 101;
+
+            const newOrder = {
+                id: 'ord_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                orderNumber: nextNumber,
+                customer: customerInput.value.trim() || (orderType === 'Mesa' ? 'Mesa Sin Número' : 'Para Llevar'),
+                orderType: orderType,
+                paymentMethod: paymentSelect.value,
+                notes: notesInput.value.trim(),
+                items: items.map(i => ({
+                    id: i.id,
+                    name: i.name,
+                    price: i.price,
+                    qty: i.qty,
+                    emoji: i.emoji || '🍽️'
+                })),
+                total: Number(total.toFixed(2)),
+                status: 'pendiente',
+                createdAt: new Date().toISOString()
+            };
+
+            const btn1 = document.getElementById('btn-submit-only');
+            const btn2 = document.getElementById('btn-submit-print');
+            btn1.disabled = true;
+            btn2.disabled = true;
+
+            try {
+                if (isCloudActive && db) {
+                    knownOrderIds.add(newOrder.id);
+                    await setDoc(doc(db, 'pepe_cangrejo_orders', newOrder.id), newOrder);
+                } else {
+                    orders.unshift(newOrder);
+                    saveLocalData();
+                    renderAll();
+                }
+
+                // Limpiar formulario
+                cart = {};
+                customerInput.value = '';
+                notesInput.value = '';
+                closeCartModal();
+                renderMenuGrid();
+                updateFloatingCart();
+
+                showToast(`Pedido #${newOrder.orderNumber} enviado a cocina`, '👨‍🍳');
+
+                if (shouldPrint) {
+                    openReceiptModal(newOrder.id, newOrder);
+                }
+            } catch (err) {
+                console.error('Error guardando pedido:', err);
+                showToast('Error al enviar pedido. Intenta de nuevo.', '⚠️');
+            } finally {
+                btn1.disabled = false;
+                btn2.disabled = false;
+            }
+        };
+
+        // ==========================================
+        // VISTA 2: COCINA
+        // ==========================================
+        window.setKitchenFilter = function(filter) {
+            kitchenFilter = filter;
+            const btnAct = document.getElementById('kf-activos');
+            const btnDone = document.getElementById('kf-despachados');
+
+            if (filter === 'activos') {
+                btnAct.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-600 text-white shadow-sm transition';
+                btnDone.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            } else {
+                btnDone.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
+                btnAct.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            }
+            renderKitchenView();
+        };
+
+        function renderKitchenView() {
+            const container = document.getElementById('kitchen-orders-list');
+            const activeOrders = orders.filter(o => o.status !== 'despachado');
+            const doneOrders = orders.filter(o => o.status === 'despachado');
+
+            document.getElementById('count-kitchen-active').textContent = activeOrders.length;
+            document.getElementById('count-kitchen-done').textContent = doneOrders.length;
+
+            const navBadge = document.getElementById('nav-kitchen-badge');
+            if (activeOrders.length > 0) {
+                navBadge.textContent = activeOrders.length;
+                navBadge.classList.remove('hidden');
+            } else {
+                navBadge.classList.add('hidden');
+            }
+
+            const list = kitchenFilter === 'activos'
+                ? [...activeOrders].reverse() // Los más antiguos primero para cocinar en orden
+                : doneOrders.slice(0, 30);
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200">
+                        <p class="text-4xl mb-2">${kitchenFilter === 'activos' ? '✨' : '📋'}</p>
+                        <p class="font-extrabold text-slate-700 text-base">
+                            ${kitchenFilter === 'activos' ? '¡Todo al día en cocina!' : 'Aún no hay pedidos despachados'}
+                        </p>
+                        <p class="text-xs text-slate-400 mt-1">
+                            ${kitchenFilter === 'activos' ? 'Cuando tomen un pedido aparecerá aquí automáticamente.' : 'Aquí aparecerán los pedidos que ya serviste.'}
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(order => {
+                const isPending = order.status === 'pendiente';
+                const isPrep = order.status === 'preparando';
+                const isDone = order.status === 'despachado';
+
+                const badgeHtml = isPending
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-700 text-[11px] font-black">🔥 NUEVO</span>`
+                    : isPrep
+                        ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 text-[11px] font-black">👨‍🍳 PREPARANDO</span>`
+                        : `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-black">✅ DESPACHADO</span>`;
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border-2 ${isPending ? 'border-orange-400 animate-new-order' : isPrep ? 'border-amber-300' : 'border-slate-200'} overflow-hidden flex flex-col">
+                        <div class="p-3.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-black text-base text-slate-900">#${order.orderNumber}</span>
+                                    <span class="text-xs font-bold px-2 py-0.5 rounded-md ${order.orderType === 'Para Llevar' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">
+                                        ${order.orderType === 'Para Llevar' ? '🛍️ Para Llevar' : '🍽️ Mesa'}
+                                    </span>
+                                </div>
+                                <p class="text-sm font-bold text-slate-700 mt-0.5">${order.customer}</p>
+                                <p class="text-[11px] text-slate-400">⏰ ${formatTime(order.createdAt)} • ${order.paymentMethod}</p>
+                            </div>
+                            <div class="text-right">
+                                ${badgeHtml}
+                            </div>
+                        </div>
+
+                        <div class="p-3.5 flex-1 space-y-2">
+                            ${order.items.map(i => `
+                                <div class="flex items-center justify-between text-sm border-b border-dashed border-slate-100 pb-1.5 last:border-none last:pb-0">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-6 h-6 rounded-lg bg-red-50 text-red-600 font-black text-xs flex items-center justify-center">${i.qty}x</span>
+                                        <span class="font-bold text-slate-800">${i.name}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+
+                            ${order.notes ? `
+                                <div class="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                                    <span class="font-extrabold">📌 Nota:</span> ${order.notes}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="p-3 bg-slate-50 border-t border-slate-100 flex gap-2">
+                            <button onclick="openReceiptModal('${order.id}')" class="px-3 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition" title="Ver o imprimir recibo">
+                                🖨️
+                            </button>
+                            ${!isDone ? `
+                                ${isPending ? `
+                                    <button onclick="updateOrderStatus('${order.id}', 'preparando')" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs font-bold transition shadow-sm">
+                                        🔥 Preparando
+                                    </button>
+                                ` : ''}
+                                <button onclick="updateOrderStatus('${order.id}', 'despachado')" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold transition shadow-sm">
+                                    ✅ Marcar Despachado
+                                </button>
+                            ` : `
+                                <button onclick="updateOrderStatus('${order.id}', 'pendiente')" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                                    ↩️ Volver a Pendiente
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.updateOrderStatus = async function(orderId, newStatus) {
+            try {
+                if (isCloudActive && db) {
+                    await updateDoc(doc(db, 'pepe_cangrejo_orders', orderId), {
+                        status: newStatus,
+                        updatedAt: new Date().toISOString()
+                    });
+                } else {
+                    const idx = orders.findIndex(o => o.id === orderId);
+                    if (idx !== -1) {
+                        orders[idx].status = newStatus;
+                        saveLocalData();
+                        renderAll();
+                    }
+                }
+                const label = newStatus === 'despachado' ? 'Pedido despachado' : newStatus === 'preparando' ? 'En preparación' : 'Pedido reactivado';
+                showToast(label, newStatus === 'despachado' ? '✅' : '👨‍🍳');
+            } catch (e) {
+                console.error('Error actualizando estado:', e);
+                showToast('No se pudo actualizar el estado', '⚠️');
+            }
+        };
+
+        // ==========================================
+        // VISTA 3: GESTIÓN DE VENTAS
+        // ==========================================
+        window.renderSalesView = function() {
+            const todayOrders = orders.filter(o => isToday(o.createdAt));
+            const todayTotal = todayOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+            const pendingCount = orders.filter(o => o.status !== 'despachado').length;
+            const dispatchedToday = todayOrders.filter(o => o.status === 'despachado').length;
+
+            document.getElementById('stat-today-total').textContent = formatMoney(todayTotal);
+            document.getElementById('stat-today-count').textContent = todayOrders.length;
+            document.getElementById('stat-pending-count').textContent = pendingCount;
+            document.getElementById('stat-dispatched-count').textContent = dispatchedToday;
+
+            // Desglose por forma de pago (Hoy)
+            const methods = ['Efectivo', 'Transferencia', 'Tarjeta', 'Pendiente de Pago'];
+            const icons = { 'Efectivo': '💵', 'Transferencia': '🏦', 'Tarjeta': '💳', 'Pendiente de Pago': '⏳' };
+            const breakdownEl = document.getElementById('payment-breakdown');
+            breakdownEl.innerHTML = methods.map(m => {
+                const sum = todayOrders.filter(o => o.paymentMethod === m).reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+                return `
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <p class="text-[11px] text-slate-500 font-semibold">${icons[m]} ${m}</p>
+                        <p class="text-sm font-black text-slate-800 mt-0.5">${formatMoney(sum)}</p>
+                    </div>
+                `;
+            }).join('');
+
+            // Lista de pedidos
+            const filter = document.getElementById('sales-date-filter').value;
+            const displayOrders = filter === 'today' ? todayOrders : orders;
+            const listEl = document.getElementById('sales-list');
+
+            if (displayOrders.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center text-slate-400 text-xs font-medium">
+                        No hay pedidos registrados en este periodo.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = displayOrders.map(order => `
+                <div class="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-sm text-slate-900">#${order.orderNumber}</span>
+                            <span class="font-bold text-sm text-slate-700 truncate">${order.customer}</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${order.status === 'despachado' ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}">
+                                ${order.status === 'despachado' ? 'Despachado' : 'En Cocina'}
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                            ${formatDateTime(order.createdAt)} • ${order.orderType} • ${order.paymentMethod}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-black text-sm text-emerald-700">${formatMoney(order.total)}</span>
+                        <button onclick="openReceiptModal('${order.id}')" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs" title="Ver recibo">🧾</button>
+                        <button onclick="confirmDeleteOrder('${order.id}', '${order.orderNumber}')" class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs" title="Eliminar pedido">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.confirmDeleteOrder = function(orderId, orderNum) {
+            openConfirmModal(
+                `¿Eliminar pedido #${orderNum}?`,
+                'Se borrará del historial y de las ventas del día.',
+                async () => {
+                    try {
+                        if (isCloudActive && db) {
+                            await deleteDoc(doc(db, 'pepe_cangrejo_orders', orderId));
+                        } else {
+                            orders = orders.filter(o => o.id !== orderId);
+                            saveLocalData();
+                            renderAll();
+                        }
+                        showToast(`Pedido #${orderNum} eliminado`, '🗑️');
+                    } catch (e) {
+                        showToast('Error al eliminar pedido', '⚠️');
+                    }
+                }
+            );
+        };
+
+        // ==========================================
+        // RECIBOS E IMPRESIÓN
+        // ==========================================
+        function buildReceiptHTML(order) {
+            const itemsHtml = order.items.map(i => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>${i.qty}x ${i.name}</span>
+                    <span style="font-weight:bold;">${formatMoney(i.price * i.qty)}</span>
+                </div>
+            `).join('');
+
+            return `
+                <div style="text-align:center; border-bottom:1px dashed #333; padding-bottom:8px; margin-bottom:8px;">
+                    <div style="font-size:16px; font-weight:900;">🦀 PEPE CANGREJO</div>
+                    <div style="font-size:11px;">Comprobante de Pedido</div>
+                    <div style="font-size:13px; font-weight:bold; margin-top:4px;">PEDIDO #${order.orderNumber}</div>
+                </div>
+                <div style="font-size:11px; margin-bottom:8px; border-bottom:1px dashed #333; padding-bottom:8px;">
+                    <div><strong>Fecha:</strong> ${formatDateTime(order.createdAt)}</div>
+                    <div><strong>Tipo:</strong> ${order.orderType}</div>
+                    <div><strong>Cliente:</strong> ${order.customer}</div>
+                    <div><strong>Pago:</strong> ${order.paymentMethod}</div>
+                </div>
+                <div style="font-size:11px; margin-bottom:8px; border-bottom:1px dashed #333; padding-bottom:8px;">
+                    ${itemsHtml}
+                </div>
+                ${order.notes ? `<div style="font-size:11px; margin-bottom:8px; border-bottom:1px dashed #333; padding-bottom:8px;"><strong>Nota:</strong> ${order.notes}</div>` : ''}
+                <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:900; margin-bottom:10px;">
+                    <span>TOTAL:</span>
+                    <span>${formatMoney(order.total)}</span>
+                </div>
+                <div style="text-align:center; font-size:10px; color:#555;">
+                    ¡Gracias por preferir a Pepe Cangrejo! 🦀
+                </div>
+            `;
+        }
+
+        window.openReceiptModal = function(orderId, directOrder = null) {
+            const order = directOrder || orders.find(o => o.id === orderId);
+            if (!order) return;
+            currentReceiptOrder = order;
+            const html = buildReceiptHTML(order);
+            document.getElementById('receipt-preview-box').innerHTML = html;
+            document.getElementById('print-receipt-area').innerHTML = html;
+            document.getElementById('modal-receipt').classList.remove('hidden');
+        };
+
+        window.closeReceiptModal = function() {
+            document.getElementById('modal-receipt').classList.add('hidden');
+        };
+
+        window.printCurrentReceipt = function() {
+            if (!currentReceiptOrder) return;
+            window.print();
+        };
+
+        window.copyReceiptText = async function() {
+            if (!currentReceiptOrder) return;
+            const o = currentReceiptOrder;
+            const lines = [
+                `🦀 *PEPE CANGREJO*`,
+                `🧾 Pedido #${o.orderNumber} (${o.orderType})`,
+                `👤 ${o.customer}`,
+                `⏰ ${formatDateTime(o.createdAt)}`,
+                `💳 Pago: ${o.paymentMethod}`,
+                `-------------------`,
+                ...o.items.map(i => `${i.qty}x ${i.name} - ${formatMoney(i.price * i.qty)}`),
+                `-------------------`,
+                ...(o.notes ? [`📌 Nota: ${o.notes}`, `-------------------`] : []),
+                `💰 *TOTAL: ${formatMoney(o.total)}*`
+            ];
+            try {
+                await navigator.clipboard.writeText(lines.join('\n'));
+                showToast('Resumen copiado para WhatsApp', '📋');
+            } catch (e) {
+                showToast('No se pudo copiar automáticamente', '⚠️');
+            }
+        };
+
+        // ==========================================
+        // VISTA 4: ADMINISTRAR MENÚ
+        // ==========================================
+        function renderAdminMenu() {
+            const container = document.getElementById('admin-menu-list');
+            container.innerHTML = menuItems.map(item => `
+                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">${item.emoji || '🍽️'}</div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-sm text-slate-800 truncate">${item.name}</p>
+                            <p class="text-xs text-slate-500">${item.category} • <span class="font-black text-emerald-700">${formatMoney(item.price)}</span></p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="openDishModal('${item.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Editar</button>
+                        <button onclick="confirmDeleteDish('${item.id}', '${item.name.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openDishModal = function(dishId = null) {
+            const modal = document.getElementById('modal-dish');
+            const title = document.getElementById('dish-modal-title');
+            if (dishId) {
+                const dish = menuItems.find(m => m.id === dishId);
+                if (!dish) return;
+                title.textContent = 'Editar Plato';
+                document.getElementById('dish-id').value = dish.id;
+                document.getElementById('dish-emoji').value = dish.emoji || '🦀';
+                document.getElementById('dish-name').value = dish.name;
+                document.getElementById('dish-price').value = dish.price;
+                document.getElementById('dish-category').value = dish.category;
+            } else {
+                title.textContent = 'Nuevo Plato';
+                document.getElementById('dish-form').reset();
+                document.getElementById('dish-id').value = '';
+                document.getElementById('dish-emoji').value = '🦀';
+            }
+            modal.classList.remove('hidden');
+        };
+
+        window.closeDishModal = function() {
+            document.getElementById('modal-dish').classList.add('hidden');
+        };
+
+        window.saveDish = async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('dish-id').value || ('m_' + Date.now());
+            const dish = {
+                id,
+                emoji: document.getElementById('dish-emoji').value.trim() || '🦀',
+                name: document.getElementById('dish-name').value.trim(),
+                price: parseFloat(document.getElementById('dish-price').value) || 0,
+                category: document.getElementById('dish-category').value,
+                available: true
+            };
+
+            try {
+                if (isCloudActive && db) {
+                    await setDoc(doc(db, 'pepe_cangrejo_menu', id), dish);
+                } else {
+                    const idx = menuItems.findIndex(m => m.id === id);
+                    if (idx !== -1) menuItems[idx] = dish;
+                    else menuItems.push(dish);
+                    saveLocalData();
+                    renderCategoryTabs();
+                    renderMenuGrid();
+                    renderAdminMenu();
+                }
+                closeDishModal();
+                showToast('Plato guardado en el menú', '🦀');
+            } catch (err) {
+                console.error('Error guardando plato:', err);
+                showToast('Error al guardar plato', '⚠️');
+            }
+        };
+
+        window.confirmDeleteDish = function(dishId, dishName) {
+            openConfirmModal(
+                `¿Eliminar "${dishName}"?`,
+                'Dejará de aparecer en el menú de pedidos.',
+                async () => {
+                    try {
+                        if (isCloudActive && db) {
+                            await deleteDoc(doc(db, 'pepe_cangrejo_menu', dishId));
+                        } else {
+                            menuItems = menuItems.filter(m => m.id !== dishId);
+                            saveLocalData();
+                            renderCategoryTabs();
+                            renderMenuGrid();
+                            renderAdminMenu();
+                        }
+                        showToast('Plato eliminado', '🗑️');
+                    } catch (err) {
+                        showToast('Error al eliminar plato', '⚠️');
+                    }
+                }
+            );
+        };
+
+        // ==========================================
+        // MODAL DE CONFIRMACIÓN
+        // ==========================================
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        window.closeConfirmModal = function() {
+            document.getElementById('modal-confirm').classList.add('hidden');
+            confirmCallback = null;
+        };
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            if (typeof confirmCallback === 'function') {
+                confirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        // ==========================================
+        // RENDERIZADO INICIAL Y ARRANQUE
+        // ==========================================
+        function renderAll() {
+            renderCategoryTabs();
+            renderMenuGrid();
+            renderKitchenView();
+            renderSalesView();
+            renderAdminMenu();
+            updateFloatingCart();
+        }
+
+        // Cargar respaldo local y pintar de inmediato para que nunca aparezca en blanco
+        loadLocalData();
+        renderAll();
+
+        // Conectar con Firebase en vivo
+        initCloudSync();
+    </script>
+</body>
+</html>
