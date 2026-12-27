@@ -91,6 +91,10 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <button id="btn-wakelock" onclick="toggleWakeLock()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold" title="Evitar que la pantalla se apague en cocina">
+                    <span id="wakelock-icon">🌙</span>
+                    <span class="hidden sm:inline" id="wakelock-label">Pantalla Normal</span>
+                </button>
                 <button id="btn-sound-toggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold" title="Sonido de alertas en cocina">
                     <span id="sound-icon">🔊</span>
                     <span class="hidden sm:inline" id="sound-label">Sonido ON</span>
@@ -171,6 +175,18 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Aviso para activar campana y mantener pantalla encendida en cocina -->
+            <button id="kitchen-audio-banner" onclick="activateKitchenMode()" class="w-full bg-amber-50 hover:bg-amber-100 active:scale-[0.99] border-2 border-amber-300 text-amber-900 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition shadow-sm text-left">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🔔</span>
+                    <div>
+                        <p class="font-extrabold text-xs sm:text-sm">Activar Campana + Pantalla Encendida</p>
+                        <p class="text-[11px] text-amber-700">Toca aquí para permitir el sonido y evitar que el celular se bloquee solo.</p>
+                    </div>
+                </div>
+                <span class="px-3 py-1.5 bg-amber-500 text-white text-xs font-black rounded-xl shrink-0">Activar</span>
+            </button>
 
             <div id="kitchen-orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
@@ -461,63 +477,204 @@
         let kitchenFilter = 'activos';
         let activeTab = 'pos';
         let soundEnabled = true;
+        let audioUnlocked = false;
+        let alertSynth = null;
+        let wakeLockSentinel = null;
+        let keepScreenAwake = false;
         let knownOrderIds = new Set();
         let initialLoadDone = false;
         let currentReceiptOrder = null;
         let confirmCallback = null;
+        let toastTimer = null;
 
         // ==========================================
-        // UTILIDADES
+        // UTILIDADES DE FORMATO Y NOTIFICACIONES
         // ==========================================
-        function formatMoney(num) {
-            return '$' + (Number(num) || 0).toFixed(2);
+        function formatMoney(amount) {
+            return '$' + (Number(amount) || 0).toFixed(2);
         }
 
         function formatTime(isoString) {
-            const d = new Date(isoString);
-            return d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' });
+            try {
+                const d = new Date(isoString);
+                return d.toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', hour12: true });
+            } catch (e) {
+                return '';
+            }
         }
 
         function formatDateTime(isoString) {
-            const d = new Date(isoString);
-            return d.toLocaleString('es-EC', {
-                day: '2-digit', month: '2-digit', year: 'numeric',
-                hour: '2-digit', minute: '2-digit'
-            });
+            try {
+                const d = new Date(isoString);
+                return d.toLocaleString('es-EC', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit', hour12: true
+                });
+            } catch (e) {
+                return '';
+            }
         }
 
         function isToday(isoString) {
-            const d = new Date(isoString);
-            const now = new Date();
-            return d.getDate() === now.getDate() &&
-                   d.getMonth() === now.getMonth() &&
-                   d.getFullYear() === now.getFullYear();
+            try {
+                const d = new Date(isoString);
+                const now = new Date();
+                return d.getDate() === now.getDate() &&
+                       d.getMonth() === now.getMonth() &&
+                       d.getFullYear() === now.getFullYear();
+            } catch (e) {
+                return false;
+            }
         }
 
         function showToast(msg, icon = '✅') {
             const toast = document.getElementById('toast');
-            document.getElementById('toast-icon').textContent = icon;
             document.getElementById('toast-msg').textContent = msg;
-            toast.classList.remove('opacity-0');
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
             toast.classList.add('opacity-100');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
                 toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0');
-            }, 2600);
+            }, 2800);
         }
 
-        function playKitchenAlert() {
-            if (!soundEnabled || typeof Tone === 'undefined') return;
+        // ==========================================
+        // PANTALLA SIEMPRE ENCENDIDA (WAKE LOCK API)
+        // ==========================================
+        function updateWakeLockUI() {
+            const icon = document.getElementById('wakelock-icon');
+            const label = document.getElementById('wakelock-label');
+            const btn = document.getElementById('btn-wakelock');
+            if (keepScreenAwake) {
+                icon.textContent = '☀️';
+                label.textContent = 'Pantalla Activa';
+                btn.classList.add('bg-amber-400/30', 'ring-1', 'ring-amber-200');
+            } else {
+                icon.textContent = '🌙';
+                label.textContent = 'Pantalla Normal';
+                btn.classList.remove('bg-amber-400/30', 'ring-1', 'ring-amber-200');
+            }
+        }
+
+        async function requestWakeLock() {
+            if (!('wakeLock' in navigator)) return false;
             try {
-                if (Tone.context.state !== 'running') {
-                    Tone.start();
+                wakeLockSentinel = await navigator.wakeLock.request('screen');
+                keepScreenAwake = true;
+                updateWakeLockUI();
+                wakeLockSentinel.addEventListener('release', () => {
+                    if (document.visibilityState === 'visible' && keepScreenAwake) {
+                        requestWakeLock();
+                    }
+                });
+                return true;
+            } catch (err) {
+                console.warn('No se pudo activar WakeLock:', err);
+                return false;
+            }
+        }
+
+        async function releaseWakeLock() {
+            keepScreenAwake = false;
+            if (wakeLockSentinel) {
+                try { await wakeLockSentinel.release(); } catch (e) {}
+                wakeLockSentinel = null;
+            }
+            updateWakeLockUI();
+        }
+
+        window.toggleWakeLock = async function() {
+            if (keepScreenAwake) {
+                await releaseWakeLock();
+                showToast('Modo pantalla normal', '🌙');
+            } else {
+                const ok = await requestWakeLock();
+                if (ok) {
+                    showToast('Pantalla siempre encendida activada', '☀️');
+                } else {
+                    showToast('Configura "Bloqueo automático: Nunca" en tu celular', '💡');
                 }
-                const synth = new Tone.Synth().toDestination();
+            }
+        };
+
+        // Reactivar WakeLock si el usuario vuelve a abrir la app
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && keepScreenAwake) {
+                requestWakeLock();
+            }
+        });
+
+        // ==========================================
+        // MOTOR DE AUDIO PARA COCINA
+        // ==========================================
+        async function unlockAudioEngine() {
+            if (typeof Tone === 'undefined') return false;
+            try {
+                await Tone.start();
+                if (Tone.context && Tone.context.state !== 'running') {
+                    await Tone.context.resume();
+                }
+                if (!alertSynth) {
+                    alertSynth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.25, sustain: 0.1, release: 0.4 }
+                    }).toDestination();
+                    alertSynth.volume.value = 4;
+                }
+                audioUnlocked = true;
+                const banner = document.getElementById('kitchen-audio-banner');
+                if (banner) banner.classList.add('hidden');
+                return true;
+            } catch (e) {
+                console.warn('No se pudo desbloquear el audio:', e);
+                return false;
+            }
+        }
+
+        // Desbloquear automáticamente al primer toque en cualquier parte de la pantalla
+        ['touchstart', 'click'].forEach(evt => {
+            window.addEventListener(evt, () => {
+                if (!audioUnlocked && soundEnabled) {
+                    unlockAudioEngine();
+                }
+            }, { passive: true });
+        });
+
+        window.activateKitchenMode = async function() {
+            soundEnabled = true;
+            document.getElementById('sound-icon').textContent = '🔊';
+            document.getElementById('sound-label').textContent = 'Sonido ON';
+            const okAudio = await unlockAudioEngine();
+            await requestWakeLock();
+            if (okAudio) {
+                playKitchenAlert();
+                showToast('¡Campana y pantalla siempre encendida listas!', '🔔');
+            }
+        };
+
+        async function playKitchenAlert() {
+            if (!soundEnabled) return;
+
+            if (navigator.vibrate) {
+                try { navigator.vibrate([250, 100, 250, 100, 350]); } catch (e) {}
+            }
+
+            if (typeof Tone === 'undefined') return;
+            try {
+                if (!audioUnlocked || (Tone.context && Tone.context.state !== 'running')) {
+                    await unlockAudioEngine();
+                }
+                if (!alertSynth) {
+                    alertSynth = new Tone.Synth().toDestination();
+                }
                 const now = Tone.now();
-                synth.triggerAttackRelease("C5", "8n", now);
-                synth.triggerAttackRelease("E5", "8n", now + 0.14);
-                synth.triggerAttackRelease("G5", "4n", now + 0.28);
+                alertSynth.triggerAttackRelease("E5", "8n", now);
+                alertSynth.triggerAttackRelease("G5", "8n", now + 0.16);
+                alertSynth.triggerAttackRelease("C6", "4n", now + 0.32);
+                alertSynth.triggerAttackRelease("E5", "8n", now + 0.75);
+                alertSynth.triggerAttackRelease("C6", "4n", now + 0.92);
             } catch (e) {
                 console.warn('No se pudo reproducir sonido:', e);
             }
@@ -609,7 +766,6 @@
                 const menuRef = collection(db, 'pepe_cangrejo_menu');
                 onSnapshot(menuRef, (snapshot) => {
                     if (snapshot.empty) {
-                        // Subir menú inicial la primera vez
                         DEFAULT_MENU.forEach((item) => {
                             setDoc(doc(db, 'pepe_cangrejo_menu', item.id), item).catch(() => {});
                         });
@@ -658,17 +814,23 @@
             });
 
             updateFloatingCart();
-            if (tab === 'kitchen') renderKitchenView();
+            if (tab === 'kitchen') {
+                renderKitchenView();
+                requestWakeLock(); // Activa pantalla siempre encendida al entrar a cocina
+            }
             if (tab === 'sales') renderSalesView();
             if (tab === 'menu') renderAdminMenu();
         };
 
-        window.toggleSound = function() {
+        window.toggleSound = async function() {
             soundEnabled = !soundEnabled;
             document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
             document.getElementById('sound-label').textContent = soundEnabled ? 'Sonido ON' : 'Sonido OFF';
+            const banner = document.getElementById('kitchen-audio-banner');
             if (soundEnabled) {
+                await unlockAudioEngine();
                 playKitchenAlert();
+                if (banner) banner.classList.add('hidden');
                 showToast('Alertas sonoras activadas', '🔊');
             } else {
                 showToast('Alertas sonoras silenciadas', '🔇');
@@ -921,7 +1083,6 @@
                     renderAll();
                 }
 
-                // Limpiar formulario
                 cart = {};
                 customerInput.value = '';
                 notesInput.value = '';
@@ -978,7 +1139,7 @@
             }
 
             const list = kitchenFilter === 'activos'
-                ? [...activeOrders].reverse() // Los más antiguos primero para cocinar en orden
+                ? [...activeOrders].reverse()
                 : doneOrders.slice(0, 30);
 
             if (list.length === 0) {
@@ -1103,7 +1264,6 @@
             document.getElementById('stat-pending-count').textContent = pendingCount;
             document.getElementById('stat-dispatched-count').textContent = dispatchedToday;
 
-            // Desglose por forma de pago (Hoy)
             const methods = ['Efectivo', 'Transferencia', 'Tarjeta', 'Pendiente de Pago'];
             const icons = { 'Efectivo': '💵', 'Transferencia': '🏦', 'Tarjeta': '💳', 'Pendiente de Pago': '⏳' };
             const breakdownEl = document.getElementById('payment-breakdown');
@@ -1117,7 +1277,6 @@
                 `;
             }).join('');
 
-            // Lista de pedidos
             const filter = document.getElementById('sales-date-filter').value;
             const displayOrders = filter === 'today' ? todayOrders : orders;
             const listEl = document.getElementById('sales-list');
@@ -1390,11 +1549,8 @@
             updateFloatingCart();
         }
 
-        // Cargar respaldo local y pintar de inmediato para que nunca aparezca en blanco
         loadLocalData();
         renderAll();
-
-        // Conectar con Firebase en vivo
         initCloudSync();
     </script>
 </body>
