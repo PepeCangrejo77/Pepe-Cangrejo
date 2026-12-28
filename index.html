@@ -119,7 +119,8 @@
                 </div>
                 <div class="flex flex-wrap gap-2 text-[11px] font-bold">
                     <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-600">⬜ Libre</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-orange-100 border border-orange-300 text-orange-800">⏱️ Preparando (15m)</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-purple-100 border border-purple-300 text-purple-800">🟪 Esperando</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-red-800">⏱️ Preparando (15m)</span>
                     <span class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-400 text-emerald-800">🟩 Despachado</span>
                 </div>
             </div>
@@ -767,7 +768,6 @@
             }
         }
 
-        // Desbloquear audio automáticamente al primer toque en cualquier parte de la app
         function setupAutoUnlockAudio() {
             const unlockHandler = async () => {
                 if (!audioUnlocked) {
@@ -1081,7 +1081,6 @@
                     collection(db, 'pepe_cangrejo_menu'),
                     async (snapshot) => {
                         if (snapshot.empty) {
-                            // Subir menú inicial si está vacío en la nube
                             for (const item of DEFAULT_MENU) {
                                 await setDoc(doc(db, 'pepe_cangrejo_menu', item.id), item);
                             }
@@ -1530,7 +1529,6 @@
                 </div>
             `).join('');
 
-            // Mostrar adicionales Para Llevar solo si orderType === 'Para Llevar'
             const takeoutBox = document.getElementById('cart-takeout-extras');
             if (orderType === 'Para Llevar') {
                 takeoutBox.classList.remove('hidden');
@@ -1540,7 +1538,6 @@
                 takeoutBox.classList.add('hidden');
             }
 
-            // Mostrar caja de pago mixto / captura dentro del carrito si aplica
             const cartPayBox = document.getElementById('cart-payment-box');
             const cartMixedFields = document.getElementById('cart-mixed-fields');
             if (payment === 'Transferencia' || payment === 'Mixto') {
@@ -1604,7 +1601,6 @@
                 }
             }
 
-            // Calcular siguiente número de orden del día
             const todayOrders = orders.filter(o => isToday(o.createdAt));
             const maxNum = todayOrders.reduce((max, o) => Math.max(max, Number(o.orderNumber) || 0), 0);
             const nextOrderNumber = maxNum + 1;
@@ -1715,7 +1711,7 @@
             }
 
             const listToShow = kitchenFilter === 'activos'
-                ? [...activeOrders].reverse() // Más antiguos primero en cocina
+                ? [...activeOrders].reverse()
                 : doneOrders;
 
             if (listToShow.length === 0) {
@@ -1739,7 +1735,7 @@
                 const borderStyle = isUrgent
                     ? 'border-red-600 ring-4 ring-red-200 animate-new-order'
                     : isPendiente
-                        ? 'border-orange-400 animate-new-order'
+                        ? 'border-purple-400 animate-new-order'
                         : isPreparando
                             ? 'border-amber-400'
                             : 'border-emerald-300 opacity-90';
@@ -1747,26 +1743,23 @@
                 const statusBadge = isUrgent
                     ? '<span class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-black animate-pulse">🚨 ¡URGENTE!</span>'
                     : isPendiente
-                        ? '<span class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-700 text-[11px] font-black">🆕 NUEVO</span>'
+                        ? '<span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 text-[11px] font-black">⏳ ESPERANDO</span>'
                         : isPreparando
                             ? '<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-black">🔥 PREPARANDO</span>'
                             : '<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-black">✅ DESPACHADO</span>';
 
-                const extrasHtml = (order.containersFee > 0 || order.deliveryFee > 0) ? `
-                    <div class="bg-purple-50 border border-purple-200 rounded-xl p-2 text-xs text-purple-900 font-semibold flex flex-wrap gap-2">
-                        ${order.containersFee > 0 ? `<span>📦 Contenedores: ${formatMoney(order.containersFee)}</span>` : ''}
-                        ${order.deliveryFee > 0 ? `<span>🛵 Envío: ${formatMoney(order.deliveryFee)}</span>` : ''}
-                    </div>
-                ` : '';
+                const extrasLines = [];
+                if (Number(order.containersFee) > 0) extrasLines.push(`📦 Contenedores: ${formatMoney(order.containersFee)}`);
+                if (Number(order.deliveryFee) > 0) extrasLines.push(`🛵 Envío: ${formatMoney(order.deliveryFee)}`);
 
                 return `
                     <div class="bg-white rounded-2xl p-4 shadow-sm border-2 ${borderStyle} flex flex-col justify-between gap-3">
-                        <div class="space-y-3">
-                            <div class="flex items-start justify-between gap-2">
+                        <div class="space-y-2.5">
+                            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
                                 <div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="font-black text-lg text-slate-900">#${order.orderNumber}</span>
-                                        <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${order.orderType === 'Para Llevar' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-lg font-black text-slate-900">#${order.orderNumber}</span>
+                                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${order.orderType === 'Para Llevar' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}">
                                             ${order.orderType === 'Para Llevar' ? '🛍️ Para Llevar' : '🍽️ Mesa'}
                                         </span>
                                     </div>
@@ -1776,44 +1769,48 @@
                                 ${statusBadge}
                             </div>
 
-                            <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 border border-slate-100">
+                            <ul class="space-y-1.5">
                                 ${(order.items || []).map(item => `
-                                    <div class="flex items-center justify-between text-sm">
+                                    <li class="flex items-center justify-between text-sm bg-slate-50 px-2.5 py-1.5 rounded-xl">
                                         <span class="font-bold text-slate-800">
-                                            <span class="inline-block w-6 text-red-600 font-black">${item.qty}x</span>
-                                            ${escapeHtml(item.name)}
+                                            <span class="inline-block bg-red-600 text-white font-black text-xs px-2 py-0.5 rounded-lg mr-1.5">${item.qty}x</span>
+                                            ${escapeHtml(item.emoji || '🦀')} ${escapeHtml(item.name)}
                                         </span>
-                                    </div>
+                                    </li>
                                 `).join('')}
-                            </div>
+                            </ul>
 
-                            ${extrasHtml}
+                            ${extrasLines.length > 0 ? `
+                                <div class="bg-purple-50 border border-purple-200 rounded-xl px-3 py-1.5 text-xs font-bold text-purple-800">
+                                    ${extrasLines.join(' • ')}
+                                </div>
+                            ` : ''}
 
                             ${order.notes ? `
-                                <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-2.5 text-xs text-yellow-900">
-                                    <span class="font-black">📌 Nota:</span> ${escapeHtml(order.notes)}
+                                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-900 font-semibold">
+                                    📌 Nota: ${escapeHtml(order.notes)}
                                 </div>
                             ` : ''}
                         </div>
 
                         <div class="pt-2 border-t border-slate-100 flex gap-2">
                             ${isPendiente ? `
-                                <button onclick="updateOrderStatus('${order.id}', 'preparando')" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-bold text-xs shadow-sm transition">
+                                <button onclick="updateOrderStatus('${order.id}', 'preparando')" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-extrabold text-xs shadow-sm transition">
                                     🔥 Preparando
                                 </button>
-                                <button onclick="updateOrderStatus('${order.id}', 'despachado')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs shadow-sm transition">
+                                <button onclick="updateOrderStatus('${order.id}', 'despachado')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs shadow-sm transition">
                                     ✅ Despachado
                                 </button>
                             ` : isPreparando ? `
-                                <button onclick="updateOrderStatus('${order.id}', 'despachado')" class="w-full py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-sm shadow transition">
+                                <button onclick="updateOrderStatus('${order.id}', 'despachado')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-sm shadow-md transition">
                                     ✅ Marcar Despachado
                                 </button>
                             ` : `
-                                <button onclick="updateOrderStatus('${order.id}', 'pendiente')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
-                                    ↩️ Reabrir
+                                <button onclick="updateOrderStatus('${order.id}', 'pendiente')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
+                                    ↩️ Volver a Cocina
                                 </button>
-                                <button onclick="openReceiptById('${order.id}')" class="flex-1 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition">
-                                    🧾 Ver Recibo
+                                <button onclick="openReceiptById('${order.id}')" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 font-bold text-xs hover:bg-blue-100 transition">
+                                    🧾 Recibo
                                 </button>
                             `}
                         </div>
@@ -1823,7 +1820,6 @@
         }
 
         window.updateOrderStatus = async function(orderId, newStatus) {
-            // Registrar localmente para no repetir doble sonido en el mismo celular que tocó el botón
             knownOrderStatuses.set(orderId, newStatus);
 
             if (newStatus === 'preparando') {
@@ -1832,18 +1828,28 @@
                 playDispatchedSound();
             }
 
+            const updatePayload = { status: newStatus };
+            if (newStatus === 'preparando') {
+                updatePayload.preparingStartedAt = new Date().toISOString();
+            }
+
             try {
                 if (isCloudActive && db) {
-                    await updateDoc(doc(db, 'pepe_cangrejo_orders', orderId), { status: newStatus });
+                    await updateDoc(doc(db, 'pepe_cangrejo_orders', orderId), updatePayload);
                 } else {
                     const ord = orders.find(o => o.id === orderId);
-                    if (ord) ord.status = newStatus;
+                    if (ord) {
+                        ord.status = newStatus;
+                        if (updatePayload.preparingStartedAt) {
+                            ord.preparingStartedAt = updatePayload.preparingStartedAt;
+                        }
+                    }
                     saveLocalData();
                     renderAll();
                 }
 
                 const labelMap = {
-                    pendiente: 'Pedido reabierto',
+                    pendiente: 'Pedido vuelto a esperando',
                     preparando: 'Marcado en preparación 🔥',
                     despachado: '¡Pedido despachado! ✅'
                 };
@@ -1855,12 +1861,10 @@
         };
 
         // ==========================================
-        // VISTA DE VENTAS Y CAPTURAS
+        // VISTA DE VENTAS Y CAPTURAS DE TRANSFERENCIA
         // ==========================================
         window.renderSalesView = function() {
-            const filter = document.getElementById('sales-date-filter').value;
             const todayOrders = orders.filter(o => isToday(o.createdAt));
-
             const todayTotal = todayOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
             const pendingCount = orders.filter(o => o.status === 'pendiente' || o.status === 'preparando').length;
             const dispatchedTodayCount = todayOrders.filter(o => o.status === 'despachado').length;
@@ -1870,102 +1874,93 @@
             document.getElementById('stat-pending-count').textContent = pendingCount;
             document.getElementById('stat-dispatched-count').textContent = dispatchedTodayCount;
 
-            // Desglose por forma de pago (separando pagos mixtos en Efectivo + Transferencia)
-            const totalsByMethod = {
+            // Desglose por forma de pago (separando Efectivo + Transferencia en pagos mixtos)
+            const totalsByPayment = {
                 'Efectivo': 0,
                 'Transferencia': 0,
                 'Tarjeta': 0,
                 'Pendiente de Pago': 0
             };
-
             todayOrders.forEach(o => {
-                const amt = Number(o.total) || 0;
                 if (o.paymentMethod === 'Mixto') {
-                    totalsByMethod['Efectivo'] += Number(o.cashAmount) || 0;
-                    totalsByMethod['Transferencia'] += Number(o.transferAmount) || 0;
-                } else if (totalsByMethod[o.paymentMethod] !== undefined) {
-                    totalsByMethod[o.paymentMethod] += amt;
+                    totalsByPayment['Efectivo'] += Number(o.cashAmount) || 0;
+                    totalsByPayment['Transferencia'] += Number(o.transferAmount) || 0;
+                } else if (totalsByPayment[o.paymentMethod] !== undefined) {
+                    totalsByPayment[o.paymentMethod] += Number(o.total) || 0;
                 } else {
-                    totalsByMethod['Efectivo'] += amt;
+                    totalsByPayment[o.paymentMethod] = (totalsByPayment[o.paymentMethod] || 0) + (Number(o.total) || 0);
                 }
             });
 
-            const breakdownEl = document.getElementById('payment-breakdown');
-            breakdownEl.innerHTML = `
-                <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2.5">
-                    <p class="text-emerald-700 font-semibold">💵 Efectivo</p>
-                    <p class="text-base font-black text-emerald-900 mt-0.5">${formatMoney(totalsByMethod['Efectivo'])}</p>
-                </div>
-                <div class="bg-blue-50 border border-blue-100 rounded-xl p-2.5">
-                    <p class="text-blue-700 font-semibold">🏦 Transferencia</p>
-                    <p class="text-base font-black text-blue-900 mt-0.5">${formatMoney(totalsByMethod['Transferencia'])}</p>
-                </div>
-                <div class="bg-purple-50 border border-purple-100 rounded-xl p-2.5">
-                    <p class="text-purple-700 font-semibold">💳 Tarjeta</p>
-                    <p class="text-base font-black text-purple-900 mt-0.5">${formatMoney(totalsByMethod['Tarjeta'])}</p>
-                </div>
-                <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5">
-                    <p class="text-amber-700 font-semibold">⏳ Por Cobrar</p>
-                    <p class="text-base font-black text-amber-900 mt-0.5">${formatMoney(totalsByMethod['Pendiente de Pago'])}</p>
-                </div>
-            `;
+            const payIcons = {
+                'Efectivo': '💵',
+                'Transferencia': '🏦',
+                'Tarjeta': '💳',
+                'Pendiente de Pago': '⏳'
+            };
 
-            const listToShow = filter === 'today' ? todayOrders : orders;
-            const listEl = document.getElementById('sales-list');
+            document.getElementById('payment-breakdown').innerHTML = Object.entries(totalsByPayment).map(([method, val]) => `
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5">
+                    <p class="text-[11px] font-semibold text-slate-500 truncate">${payIcons[method] || '💰'} ${escapeHtml(method)}</p>
+                    <p class="text-base font-black text-slate-800 mt-0.5">${formatMoney(val)}</p>
+                </div>
+            `).join('');
 
-            if (listToShow.length === 0) {
-                listEl.innerHTML = `
-                    <div class="p-8 text-center text-slate-400 text-sm">
-                        No hay pedidos registrados en este periodo.
+            const filterVal = document.getElementById('sales-date-filter').value;
+            const list = filterVal === 'today' ? todayOrders : orders;
+            const salesListEl = document.getElementById('sales-list');
+
+            if (list.length === 0) {
+                salesListEl.innerHTML = `
+                    <div class="p-8 text-center text-slate-400">
+                        <p class="text-3xl mb-1">🧾</p>
+                        <p class="text-sm font-semibold">No hay pedidos registrados en este período</p>
                     </div>
                 `;
                 return;
             }
 
-            listEl.innerHTML = listToShow.map(order => {
+            salesListEl.innerHTML = list.map(order => {
                 const isTransferOrMixed = order.paymentMethod === 'Transferencia' || order.paymentMethod === 'Mixto';
+                const hasProof = Boolean(order.transferProof);
                 const mixedDetail = order.paymentMethod === 'Mixto'
                     ? ` (💵 ${formatMoney(order.cashAmount)} + 🏦 ${formatMoney(order.transferAmount)})`
                     : '';
-                const extrasDetail = (order.containersFee > 0 || order.deliveryFee > 0)
-                    ? `<p class="text-[11px] text-purple-600 font-semibold mt-0.5">${order.containersFee > 0 ? `📦 Cont: ${formatMoney(order.containersFee)} ` : ''}${order.deliveryFee > 0 ? `🛵 Envío: ${formatMoney(order.deliveryFee)}` : ''}</p>`
+                const extrasBadge = (Number(order.containersFee) > 0 || Number(order.deliveryFee) > 0)
+                    ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-bold">+Adic. ${formatMoney((Number(order.containersFee) || 0) + (Number(order.deliveryFee) || 0))}</span>`
                     : '';
 
                 return `
-                    <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
+                    <div class="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-black text-slate-900">#${order.orderNumber}</span>
-                                <span class="font-bold text-slate-700 text-sm">${escapeHtml(order.customer)}</span>
+                                <span class="font-bold text-slate-700 text-sm truncate">${escapeHtml(order.customer)}</span>
                                 <span class="text-[11px] px-2 py-0.5 rounded-md font-bold ${
                                     order.status === 'despachado' ? 'bg-emerald-100 text-emerald-700' :
-                                    order.status === 'preparando' ? 'bg-amber-100 text-amber-700' : 'bg-orange-100 text-orange-700'
-                                }">${order.status.toUpperCase()}</span>
+                                    order.status === 'preparando' ? 'bg-amber-100 text-amber-700' : 'bg-purple-100 text-purple-800'
+                                }">${order.status === 'pendiente' ? 'ESPERANDO' : order.status.toUpperCase()}</span>
+                                ${extrasBadge}
                             </div>
-                            <p class="text-xs text-slate-500 mt-0.5">
-                                ${formatDateTime(order.createdAt)} • ${escapeHtml(order.orderType)} • ${escapeHtml(order.paymentMethod)}${mixedDetail}
+                            <p class="text-xs text-slate-500">
+                                ${formatDateTime(order.createdAt)} • ${order.orderType === 'Para Llevar' ? '🛍️ Para Llevar' : '🍽️ Mesa'} • ${escapeHtml(order.paymentMethod)}${mixedDetail}
                             </p>
-                            <p class="text-xs text-slate-600 mt-1 truncate">
-                                ${(order.items || []).map(i => `${i.qty}x ${escapeHtml(i.name)}`).join(', ')}
+                            <p class="text-xs text-slate-600 truncate">
+                                ${(order.items || []).map(i => `${i.qty}x ${i.name}`).join(', ')}
                             </p>
-                            ${extrasDetail}
                         </div>
 
                         <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-                            <span class="font-black text-base text-slate-900 mr-1">${formatMoney(order.total)}</span>
-                            ${isTransferOrMixed || order.transferProof ? `
-                                <button onclick="openProofModal('${order.id}')" class="px-2.5 py-2 rounded-xl text-xs font-bold transition ${
-                                    order.transferProof
-                                        ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-                                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                                }" title="${order.transferProof ? 'Ver captura' : 'Subir captura'}">
-                                    ${order.transferProof ? '📸' : '📷+'}
+                            <span class="text-base font-black text-emerald-700 mr-1">${formatMoney(order.total)}</span>
+                            ${isTransferOrMixed || hasProof ? `
+                                <button onclick="openProofModal('${order.id}')" class="px-2.5 py-2 rounded-xl text-xs font-bold transition ${hasProof ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm' : 'bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200'}" title="${hasProof ? 'Ver captura de transferencia' : 'Subir captura de transferencia'}">
+                                    ${hasProof ? '📸 Ver' : '📷+'}
                                 </button>
                             ` : ''}
-                            <button onclick="openReceiptById('${order.id}')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Ver o imprimir recibo">
+                            <button onclick="openReceiptById('${order.id}')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition" title="Ver o imprimir recibo">
                                 🧾
                             </button>
-                            <button onclick="confirmDeleteOrder('${order.id}', ${order.orderNumber})" class="px-2.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition" title="Eliminar pedido">
+                            <button onclick="confirmDeleteOrder('${order.id}', ${order.orderNumber})" class="px-2.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-bold text-xs transition" title="Eliminar pedido">
                                 🗑️
                             </button>
                         </div>
@@ -1974,33 +1969,35 @@
             }).join('');
         };
 
+        // ==========================================
+        // MODAL DE COMPROBANTE DE TRANSFERENCIA
+        // ==========================================
         window.openProofModal = function(orderId) {
             const order = orders.find(o => o.id === orderId);
             if (!order) return;
             currentProofOrderId = orderId;
-            document.getElementById('proof-modal-title').textContent = `📸 Pedido #${order.orderNumber} - ${order.customer}`;
-            document.getElementById('proof-modal-subtitle').textContent =
-                order.paymentMethod === 'Mixto'
-                    ? `Pago Mixto: 💵 ${formatMoney(order.cashAmount)} + 🏦 ${formatMoney(order.transferAmount)}`
-                    : `${order.paymentMethod} • Total: ${formatMoney(order.total)}`;
 
-            const imgEl = document.getElementById('proof-modal-img');
-            const emptyEl = document.getElementById('proof-modal-empty');
+            document.getElementById('proof-modal-title').textContent = `📸 Captura Pedido #${order.orderNumber}`;
+            document.getElementById('proof-modal-subtitle').textContent = `${order.customer} • ${formatMoney(order.total)}`;
+
+            const img = document.getElementById('proof-modal-img');
+            const empty = document.getElementById('proof-modal-empty');
             if (order.transferProof) {
-                imgEl.src = order.transferProof;
-                imgEl.classList.remove('hidden');
-                emptyEl.classList.add('hidden');
+                img.src = order.transferProof;
+                img.classList.remove('hidden');
+                empty.classList.add('hidden');
             } else {
-                imgEl.src = '';
-                imgEl.classList.add('hidden');
-                emptyEl.classList.remove('hidden');
+                img.src = '';
+                img.classList.add('hidden');
+                empty.classList.remove('hidden');
             }
+
             document.getElementById('modal-proof').classList.remove('hidden');
         };
 
         window.closeProofModal = function() {
-            document.getElementById('modal-proof').classList.add('hidden');
             currentProofOrderId = null;
+            document.getElementById('modal-proof').classList.add('hidden');
         };
 
         window.handleLateProofUpload = async function(event) {
@@ -2015,17 +2012,17 @@
                     const ord = orders.find(o => o.id === currentProofOrderId);
                     if (ord) ord.transferProof = compressed;
                     saveLocalData();
-                    renderSalesView();
+                    renderAll();
                 }
-                const imgEl = document.getElementById('proof-modal-img');
-                const emptyEl = document.getElementById('proof-modal-empty');
-                imgEl.src = compressed;
-                imgEl.classList.remove('hidden');
-                emptyEl.classList.add('hidden');
+                const img = document.getElementById('proof-modal-img');
+                const empty = document.getElementById('proof-modal-empty');
+                img.src = compressed;
+                img.classList.remove('hidden');
+                empty.classList.add('hidden');
                 showToast('Captura guardada en el pedido', '✅');
             } catch (e) {
                 console.error('Error guardando captura:', e);
-                showToast('No se pudo guardar la captura', '❌');
+                showToast('Error al guardar la captura', '❌');
             } finally {
                 event.target.value = '';
             }
@@ -2034,7 +2031,7 @@
         window.confirmDeleteOrder = function(orderId, orderNumber) {
             openConfirmModal(
                 `¿Eliminar Pedido #${orderNumber}?`,
-                'Se borrará del historial y de las ventas de hoy.',
+                'Se borrará de cocina, mesas y del registro de ventas.',
                 async () => {
                     try {
                         if (isCloudActive && db) {
@@ -2047,75 +2044,491 @@
                         showToast(`Pedido #${orderNumber} eliminado`, '🗑️');
                     } catch (e) {
                         console.error('Error eliminando pedido:', e);
-                        showToast('Error al eliminar', '❌');
+                        showToast('No se pudo eliminar el pedido', '❌');
                     }
                 }
             );
         };
 
         // ==========================================
-        // RECIBOS E IMPRESIÓN
+        // GESTIÓN DE MESAS (1 AL 9 + TEMPORIZADOR 15M)
         // ==========================================
-        window.openReceiptById = function(orderId) {
-            const ord = orders.find(o => o.id === orderId);
-            if (ord) openReceiptModal(ord);
+        function getTableState(tableNum) {
+            const tableOrders = orders.filter(o =>
+                Number(o.tableNumber) === tableNum &&
+                o.tableCleared !== true &&
+                isToday(o.createdAt)
+            );
+
+            if (tableOrders.length === 0) {
+                return { status: 'libre', orders: [], activeOrders: [], total: 0, startTime: null };
+            }
+
+            const total = tableOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+            const preparingOrders = tableOrders.filter(o => o.status === 'preparando');
+            const waitingOrders = tableOrders.filter(o => o.status === 'pendiente');
+
+            if (preparingOrders.length > 0) {
+                // Iniciar el cronómetro desde que cocina presionó "Preparando"
+                const oldestStart = preparingOrders.reduce((min, o) => {
+                    const t = new Date(o.preparingStartedAt || o.createdAt).getTime();
+                    return t < min ? t : min;
+                }, Infinity);
+                return {
+                    status: 'preparando',
+                    orders: tableOrders,
+                    activeOrders: [...preparingOrders, ...waitingOrders],
+                    total,
+                    startTime: oldestStart
+                };
+            }
+
+            if (waitingOrders.length > 0) {
+                return {
+                    status: 'esperando',
+                    orders: tableOrders,
+                    activeOrders: waitingOrders,
+                    total,
+                    startTime: null
+                };
+            }
+
+            return { status: 'despachado', orders: tableOrders, activeOrders: [], total, startTime: null };
+        }
+
+        function formatElapsedMMSS(seconds) {
+            const safeSec = Math.max(0, Math.floor(seconds));
+            const mins = Math.floor(safeSec / 60);
+            const secs = safeSec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Calcula color progresivo del botón y la barra (de blanco -> rojo suave -> rojo intenso en 15 min)
+        function getProgressiveRedStyle(elapsedSeconds) {
+            const ratio = Math.min(1, Math.max(0, elapsedSeconds / TABLE_TIMER_MAX_SECONDS));
+
+            let r, g, b;
+            if (ratio < 0.5) {
+                // 0% a 50%: blanco (#ffffff) -> rojo suave (#fca5a5)
+                const t = ratio / 0.5;
+                r = Math.round(255 + (252 - 255) * t);
+                g = Math.round(255 + (165 - 255) * t);
+                b = Math.round(255 + (165 - 255) * t);
+            } else {
+                // 50% a 100%: rojo suave (#fca5a5) -> rojo intenso (#dc2626)
+                const t = (ratio - 0.5) / 0.5;
+                r = Math.round(252 + (220 - 252) * t);
+                g = Math.round(165 + (38 - 165) * t);
+                b = Math.round(165 + (38 - 165) * t);
+            }
+
+            const barR = Math.round(248 + (220 - 248) * ratio);
+            const barG = Math.round(113 + (38 - 113) * ratio);
+            const barB = Math.round(113 + (38 - 113) * ratio);
+
+            const isDark = ratio >= 0.65;
+            return {
+                ratio,
+                percent: Math.min(100, Math.round(ratio * 100)),
+                bgColor: `rgb(${r}, ${g}, ${b})`,
+                borderColor: `rgb(${barR}, ${barG}, ${barB})`,
+                barColor: `rgb(${barR}, ${barG}, ${barB})`,
+                textColor: isDark ? '#ffffff' : '#1e293b',
+                subTextColor: isDark ? 'rgba(255,255,255,0.9)' : '#991b1b',
+                isOvertime: elapsedSeconds >= TABLE_TIMER_MAX_SECONDS
+            };
+        }
+
+        function renderPosTablePicker() {
+            const container = document.getElementById('pos-table-buttons');
+            const badge = document.getElementById('pos-selected-table-badge');
+            if (!container) return;
+
+            if (selectedTableNumber) {
+                badge.textContent = `Mesa ${selectedTableNumber}`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            let html = '';
+            for (let n = 1; n <= TOTAL_TABLES; n++) {
+                const state = getTableState(n);
+                const isSelected = selectedTableNumber === n;
+                let btnClasses = 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+                let dot = '';
+
+                if (isSelected) {
+                    btnClasses = 'bg-red-600 text-white border-red-600 shadow-sm';
+                } else if (state.status === 'esperando') {
+                    btnClasses = 'bg-purple-100 text-purple-800 border-purple-300';
+                    dot = '⏳';
+                } else if (state.status === 'preparando') {
+                    btnClasses = 'bg-red-50 text-red-800 border-red-300';
+                    dot = '⏱️';
+                } else if (state.status === 'despachado') {
+                    btnClasses = 'bg-emerald-50 text-emerald-800 border-emerald-300';
+                    dot = '🟢';
+                }
+
+                html += `
+                    <button type="button" onclick="selectTableInPos(${n})"
+                        class="px-3 py-1.5 rounded-xl border text-xs font-extrabold whitespace-nowrap shrink-0 transition active:scale-95 ${btnClasses}">
+                        M${n}${dot ? ' ' + dot : ''}
+                    </button>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        window.selectTableInPos = function(tableNum) {
+            if (selectedTableNumber === tableNum) {
+                selectedTableNumber = null;
+                const input = document.getElementById('order-customer');
+                if (input.value.trim() === `Mesa ${tableNum}`) input.value = '';
+            } else {
+                selectedTableNumber = tableNum;
+                document.getElementById('order-customer').value = `Mesa ${tableNum}`;
+            }
+            renderPosTablePicker();
         };
 
-        function buildReceiptHTML(order) {
-            const itemsRows = (order.items || []).map(item => `
-                <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
-                    <span>${item.qty}x ${escapeHtml(item.name)}</span>
-                    <span>${formatMoney(item.price * item.qty)}</span>
+        window.startOrderForTable = function(tableNum) {
+            setOrderType('Mesa');
+            selectedTableNumber = tableNum;
+            document.getElementById('order-customer').value = `Mesa ${tableNum}`;
+            renderPosTablePicker();
+            switchTab('pos');
+            showToast(`Tomando pedido para Mesa ${tableNum}`, '🪑');
+        };
+
+        function renderTablesView() {
+            const grid = document.getElementById('tables-grid');
+            const navBadge = document.getElementById('nav-tables-badge');
+            let occupiedCount = 0;
+            let html = '';
+
+            for (let n = 1; n <= TOTAL_TABLES; n++) {
+                const state = getTableState(n);
+                if (state.status !== 'libre') occupiedCount++;
+
+                if (state.status === 'libre') {
+                    html += `
+                        <button type="button" onclick="startOrderForTable(${n})"
+                            class="bg-white hover:bg-slate-50 active:scale-95 border-2 border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col items-center justify-between min-h-[132px] transition text-center">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Libre</span>
+                            <div class="my-1">
+                                <span class="text-2xl sm:text-3xl block">🪑</span>
+                                <span class="font-black text-base sm:text-lg text-slate-800">Mesa ${n}</span>
+                            </div>
+                            <span class="w-full py-1 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">
+                                + Tomar Pedido
+                            </span>
+                        </button>
+                    `;
+                } else if (state.status === 'esperando') {
+                    html += `
+                        <div onclick="openTableDetailModal(${n})"
+                            class="cursor-pointer bg-purple-200 hover:bg-purple-300/80 active:scale-[0.98] border-2 border-purple-400 text-purple-950 rounded-2xl p-2.5 sm:p-3.5 shadow-sm flex flex-col justify-between min-h-[132px] transition">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[10px] font-extrabold uppercase text-purple-800">⏳ Esperando</span>
+                                <span class="text-[11px] font-black text-purple-950">${formatMoney(state.total)}</span>
+                            </div>
+
+                            <div class="text-center my-1">
+                                <span class="font-black text-base sm:text-lg leading-tight block">Mesa ${n}</span>
+                                <span class="text-[10px] font-semibold text-purple-800 block truncate">
+                                    ${state.orders.length} ${state.orders.length === 1 ? 'pedido' : 'pedidos'} en espera
+                                </span>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="w-full py-1 px-1.5 rounded-lg bg-white/80 text-purple-800 text-[10px] font-bold text-center">
+                                    Esperando cocina...
+                                </div>
+                                <button type="button" onclick="event.stopPropagation(); triggerUrgentTableAlert(${n})"
+                                    class="w-full py-1.5 px-2 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[10px] font-black shadow-sm transition flex items-center justify-center gap-1">
+                                    🚨 Apurar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (state.status === 'preparando') {
+                    const elapsedSec = Math.max(0, Math.floor((Date.now() - state.startTime) / 1000));
+                    const style = getProgressiveRedStyle(elapsedSec);
+                    const timeStr = formatElapsedMMSS(elapsedSec);
+
+                    html += `
+                        <div onclick="openTableDetailModal(${n})"
+                            style="background-color: ${style.bgColor}; border-color: ${style.borderColor}; color: ${style.textColor};"
+                            class="cursor-pointer active:scale-[0.98] border-2 rounded-2xl p-2.5 sm:p-3.5 shadow-sm flex flex-col justify-between min-h-[132px] transition-colors duration-500">
+                            <div class="flex items-center justify-between gap-1">
+                                <span style="color: ${style.subTextColor};" class="text-[10px] font-extrabold uppercase">
+                                    ${style.isOvertime ? '⚠️ +15m' : '🔥 Preparando'}
+                                </span>
+                                <span class="text-[11px] font-black">${formatMoney(state.total)}</span>
+                            </div>
+
+                            <div class="text-center my-1">
+                                <span class="font-black text-base sm:text-lg leading-tight block">Mesa ${n}</span>
+                                <span style="color: ${style.subTextColor};" class="text-[11px] font-black block">
+                                    ⏱️ ${timeStr} / 15:00
+                                </span>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="w-full h-2.5 bg-black/15 rounded-full overflow-hidden">
+                                    <div style="width: ${style.percent}%; background-color: ${style.barColor};" class="h-full rounded-full transition-all duration-500"></div>
+                                </div>
+                                <button type="button" onclick="event.stopPropagation(); triggerUrgentTableAlert(${n})"
+                                    class="w-full py-1.5 px-2 rounded-xl bg-red-700 hover:bg-red-800 active:scale-95 text-white text-[10px] font-black shadow-sm transition flex items-center justify-center gap-1">
+                                    🚨 Apurar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Estado: despachado (VERDE hasta marcar desocupada)
+                    html += `
+                        <div onclick="openTableDetailModal(${n})"
+                            class="cursor-pointer bg-emerald-100 hover:bg-emerald-200/80 active:scale-[0.98] border-2 border-emerald-400 text-emerald-950 rounded-2xl p-2.5 sm:p-3.5 shadow-sm flex flex-col justify-between min-h-[132px] transition">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[10px] font-extrabold uppercase text-emerald-800">✅ Lista</span>
+                                <span class="text-[11px] font-black text-emerald-900">${formatMoney(state.total)}</span>
+                            </div>
+
+                            <div class="text-center my-1">
+                                <span class="font-black text-base sm:text-lg leading-tight block">Mesa ${n}</span>
+                                <span class="text-[10px] font-semibold text-emerald-800 block">Despachada</span>
+                            </div>
+
+                            <button type="button" onclick="event.stopPropagation(); freeTable(${n})"
+                                class="w-full py-1.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-black shadow-sm transition">
+                                🧹 Desocupar
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+
+            if (grid) grid.innerHTML = html;
+            if (navBadge) {
+                if (occupiedCount > 0) {
+                    navBadge.textContent = occupiedCount;
+                    navBadge.classList.remove('hidden');
+                } else {
+                    navBadge.classList.add('hidden');
+                }
+            }
+        }
+
+        window.openTableDetailModal = function(tableNum) {
+            const state = getTableState(tableNum);
+            if (state.status === 'libre') {
+                startOrderForTable(tableNum);
+                return;
+            }
+
+            document.getElementById('table-modal-title').textContent = `Mesa ${tableNum}`;
+            document.getElementById('table-modal-status').textContent =
+                state.status === 'esperando'
+                    ? `⏳ Esperando que cocina inicie • Total acumulado: ${formatMoney(state.total)}`
+                    : state.status === 'preparando'
+                        ? `🔥 En preparación • Total acumulado: ${formatMoney(state.total)}`
+                        : `✅ Despachada (Comiendo) • Total acumulado: ${formatMoney(state.total)}`;
+
+            const bodyEl = document.getElementById('table-modal-body');
+            bodyEl.innerHTML = state.orders.map(order => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-slate-900 text-sm">#${order.orderNumber}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-md font-bold ${
+                                order.status === 'despachado' ? 'bg-emerald-100 text-emerald-700' :
+                                order.status === 'preparando' ? 'bg-amber-100 text-amber-700' : 'bg-purple-100 text-purple-800'
+                            }">${order.status === 'pendiente' ? 'ESPERANDO' : order.status.toUpperCase()}</span>
+                        </div>
+                        <span class="font-black text-sm text-slate-800">${formatMoney(order.total)}</span>
+                    </div>
+                    <div class="text-xs text-slate-600 space-y-0.5">
+                        ${(order.items || []).map(i => `<div>• <strong>${i.qty}x</strong> ${escapeHtml(i.name)}</div>`).join('')}
+                    </div>
+                    ${order.notes ? `<p class="text-[11px] text-amber-800 bg-amber-50 p-1.5 rounded-lg">📌 ${escapeHtml(order.notes)}</p>` : ''}
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-200/70">
+                        <span class="text-[11px] text-slate-400">⏰ ${formatTime(order.createdAt)} • ${escapeHtml(order.paymentMethod)}</span>
+                        <button type="button" onclick="closeTableDetailModal(); openReceiptById('${order.id}')" class="text-xs font-bold text-blue-600 hover:underline">
+                            🧾 Ver Recibo
+                        </button>
+                    </div>
                 </div>
             `).join('');
 
-            const extrasRows = `
-                ${order.containersFee > 0 ? `
-                    <div style="display:flex; justify-content:space-between; margin-top:2px;">
+            const urgentBtn = document.getElementById('table-modal-urgent-btn');
+            if (state.status === 'preparando' || state.status === 'esperando') {
+                urgentBtn.classList.remove('hidden');
+                urgentBtn.onclick = () => triggerUrgentTableAlert(tableNum);
+            } else {
+                urgentBtn.classList.add('hidden');
+            }
+
+            document.getElementById('table-modal-add-btn').onclick = () => {
+                closeTableDetailModal();
+                startOrderForTable(tableNum);
+            };
+            document.getElementById('table-modal-free-btn').onclick = () => {
+                closeTableDetailModal();
+                freeTable(tableNum);
+            };
+
+            document.getElementById('modal-table-detail').classList.remove('hidden');
+        };
+
+        window.closeTableDetailModal = function() {
+            document.getElementById('modal-table-detail').classList.add('hidden');
+        };
+
+        window.triggerUrgentTableAlert = async function(tableNum) {
+            const state = getTableState(tableNum);
+            const activeList = state.activeOrders || [];
+            if (activeList.length === 0) {
+                showToast(`Mesa ${tableNum} ya no tiene pedidos pendientes`, 'ℹ️');
+                return;
+            }
+
+            const targetOrder = activeList[0];
+            const nowTs = Date.now();
+            knownOrderUrgentAlerts.set(targetOrder.id, nowTs);
+            playUrgentAlarmSound();
+
+            try {
+                if (isCloudActive && db) {
+                    await updateDoc(doc(db, 'pepe_cangrejo_orders', targetOrder.id), { urgentAlertAt: nowTs });
+                } else {
+                    const ord = orders.find(o => o.id === targetOrder.id);
+                    if (ord) ord.urgentAlertAt = nowTs;
+                    saveLocalData();
+                    renderAll();
+                }
+                showToast(`🚨 Alarma urgente enviada a cocina para Mesa ${tableNum}`, '🚨');
+            } catch (e) {
+                console.error('Error enviando alarma urgente:', e);
+                showToast('No se pudo enviar la alarma urgente', '❌');
+            }
+        };
+
+        window.freeTable = async function(tableNum) {
+            const state = getTableState(tableNum);
+            if (state.orders.length === 0) return;
+
+            try {
+                if (isCloudActive && db) {
+                    for (const ord of state.orders) {
+                        await updateDoc(doc(db, 'pepe_cangrejo_orders', ord.id), { tableCleared: true });
+                    }
+                } else {
+                    state.orders.forEach(ord => {
+                        const localOrd = orders.find(o => o.id === ord.id);
+                        if (localOrd) localOrd.tableCleared = true;
+                    });
+                    saveLocalData();
+                    renderAll();
+                }
+                showToast(`Mesa ${tableNum} marcada como desocupada`, '🧹');
+            } catch (e) {
+                console.error('Error desocupando mesa:', e);
+                showToast('Error al desocupar la mesa', '❌');
+            }
+        };
+
+        // ==========================================
+        // RECIBOS E IMPRESIÓN
+        // ==========================================
+        function buildReceiptHtml(order) {
+            const itemsHtml = (order.items || []).map(i => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>${i.qty}x ${escapeHtml(i.name)}</span>
+                    <span style="font-weight:bold;">${formatMoney(i.price * i.qty)}</span>
+                </div>
+            `).join('');
+
+            let extrasHtml = '';
+            if (Number(order.containersFee) > 0) {
+                extrasHtml += `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
                         <span>Contenedores</span>
                         <span>${formatMoney(order.containersFee)}</span>
                     </div>
-                ` : ''}
-                ${order.deliveryFee > 0 ? `
-                    <div style="display:flex; justify-content:space-between; margin-top:2px;">
+                `;
+            }
+            if (Number(order.deliveryFee) > 0) {
+                extrasHtml += `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
                         <span>Envío</span>
                         <span>${formatMoney(order.deliveryFee)}</span>
                     </div>
-                ` : ''}
-            `;
+                `;
+            }
 
-            const paymentLine = order.paymentMethod === 'Mixto'
-                ? `Pago: Mixto (Efec: ${formatMoney(order.cashAmount)} / Transf: ${formatMoney(order.transferAmount)})`
-                : `Pago: ${escapeHtml(order.paymentMethod)}`;
+            let paymentDetail = escapeHtml(order.paymentMethod);
+            if (order.paymentMethod === 'Mixto') {
+                paymentDetail += `<br>Efectivo: ${formatMoney(order.cashAmount)} | Transf: ${formatMoney(order.transferAmount)}`;
+            }
 
             return `
-                <div style="text-align:center; border-bottom:1px dashed #333; padding-bottom:8px; margin-bottom:8px;">
-                    <div style="font-size:15px; font-weight:900;">🦀 PEPE CANGREJO 🦀</div>
-                    <div style="font-size:11px;">Pedido #${order.orderNumber} • ${escapeHtml(order.orderType)}</div>
-                    <div style="font-size:10px;">${formatDateTime(order.createdAt)}</div>
+                <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:8px; margin-bottom:8px;">
+                    <div style="font-size:16px; font-weight:900;">PEPE CANGREJO</div>
+                    <div style="font-size:11px;">Comprobante de Pedido</div>
+                    <div style="font-size:14px; font-weight:bold; margin-top:4px;">PEDIDO #${order.orderNumber}</div>
                 </div>
-                <div style="margin-bottom:8px; font-size:11px;">
+                <div style="margin-bottom:8px; border-bottom:1px dashed #000; padding-bottom:6px; font-size:11px;">
+                    <div><strong>Fecha:</strong> ${formatDateTime(order.createdAt)}</div>
+                    <div><strong>Tipo:</strong> ${escapeHtml(order.orderType)}</div>
                     <div><strong>Cliente:</strong> ${escapeHtml(order.customer)}</div>
-                    <div><strong>${paymentLine}</strong></div>
+                    <div><strong>Pago:</strong> ${paymentDetail}</div>
                 </div>
-                <div style="border-top:1px dashed #333; border-bottom:1px dashed #333; padding:6px 0; margin-bottom:6px; font-size:11px;">
-                    ${itemsRows}
-                    ${extrasRows}
+                <div style="border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px; font-size:11px;">
+                    ${itemsHtml}
+                    ${extrasHtml}
                 </div>
-                <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:900; margin-bottom:6px;">
+                <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:900; margin-bottom:8px;">
                     <span>TOTAL:</span>
                     <span>${formatMoney(order.total)}</span>
                 </div>
-                ${order.notes ? `<div style="font-size:11px; border-top:1px dashed #333; padding-top:4px; margin-top:4px;"><strong>Nota:</strong> ${escapeHtml(order.notes)}</div>` : ''}
-                <div style="text-align:center; font-size:10px; margin-top:10px; border-top:1px dashed #333; padding-top:6px;">
-                    ¡Gracias por su preferencia!
+                ${order.notes ? `<div style="font-size:11px; border-top:1px dashed #000; padding-top:6px; margin-bottom:6px;"><strong>Nota:</strong> ${escapeHtml(order.notes)}</div>` : ''}
+                <div style="text-align:center; font-size:11px; margin-top:10px; border-top:1px dashed #000; padding-top:6px;">
+                    ¡Gracias por su preferencia!<br>🦀 Pepe Cangrejo 🦀
                 </div>
             `;
         }
 
+        function buildReceiptPlainText(order) {
+            const lines = [
+                '🦀 *PEPE CANGREJO* 🦀',
+                `Pedido #${order.orderNumber}`,
+                `Fecha: ${formatDateTime(order.createdAt)}`,
+                `Tipo: ${order.orderType}`,
+                `Cliente: ${order.customer}`,
+                `Pago: ${order.paymentMethod}` + (order.paymentMethod === 'Mixto' ? ` (Efectivo ${formatMoney(order.cashAmount)} + Transf. ${formatMoney(order.transferAmount)})` : ''),
+                '------------------------',
+                ...(order.items || []).map(i => `${i.qty}x ${i.name} - ${formatMoney(i.price * i.qty)}`)
+            ];
+            if (Number(order.containersFee) > 0) lines.push(`Contenedores - ${formatMoney(order.containersFee)}`);
+            if (Number(order.deliveryFee) > 0) lines.push(`Envío - ${formatMoney(order.deliveryFee)}`);
+            lines.push('------------------------');
+            lines.push(`*TOTAL: ${formatMoney(order.total)}*`);
+            if (order.notes) lines.push(`Nota: ${order.notes}`);
+            lines.push('¡Gracias por su compra!');
+            return lines.join('\n');
+        }
+
+        window.openReceiptById = function(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) openReceiptModal(order);
+        };
+
         function openReceiptModal(order) {
             currentReceiptOrder = order;
-            const html = buildReceiptHTML(order);
+            const html = buildReceiptHtml(order);
             document.getElementById('receipt-preview-box').innerHTML = html;
             document.getElementById('print-receipt-area').innerHTML = html;
             document.getElementById('modal-receipt').classList.remove('hidden');
@@ -2127,33 +2540,13 @@
 
         window.printCurrentReceipt = function() {
             if (!currentReceiptOrder) return;
-            document.getElementById('print-receipt-area').innerHTML = buildReceiptHTML(currentReceiptOrder);
+            document.getElementById('print-receipt-area').innerHTML = buildReceiptHtml(currentReceiptOrder);
             window.print();
         };
 
         window.copyReceiptText = async function() {
             if (!currentReceiptOrder) return;
-            const o = currentReceiptOrder;
-            let text = `🦀 *PEPE CANGREJO* 🦀\n`;
-            text += `Pedido *#${o.orderNumber}* (${o.orderType})\n`;
-            text += `Cliente: ${o.customer}\n`;
-            text += `Fecha: ${formatDateTime(o.createdAt)}\n`;
-            text += `------------------------\n`;
-            (o.items || []).forEach(i => {
-                text += `${i.qty}x ${i.name} - ${formatMoney(i.price * i.qty)}\n`;
-            });
-            if (o.containersFee > 0) text += `📦 Contenedores - ${formatMoney(o.containersFee)}\n`;
-            if (o.deliveryFee > 0) text += `🛵 Envío - ${formatMoney(o.deliveryFee)}\n`;
-            text += `------------------------\n`;
-            text += `*TOTAL: ${formatMoney(o.total)}*\n`;
-            if (o.paymentMethod === 'Mixto') {
-                text += `Pago: Mixto (Efectivo ${formatMoney(o.cashAmount)} + Transf. ${formatMoney(o.transferAmount)})\n`;
-            } else {
-                text += `Pago: ${o.paymentMethod}\n`;
-            }
-            if (o.notes) text += `Nota: ${o.notes}\n`;
-            text += `¡Gracias por tu pedido! 🦀`;
-
+            const text = buildReceiptPlainText(currentReceiptOrder);
             try {
                 await navigator.clipboard.writeText(text);
                 showToast('Resumen copiado para WhatsApp', '📋');
@@ -2185,35 +2578,41 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="toggleDishAvailability('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${item.available === false ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-700'}">
+                        <button onclick="toggleDishAvailability('${item.id}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${item.available === false ? 'bg-slate-200 text-slate-600' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
                             ${item.available === false ? 'Agotado' : 'Activo'}
                         </button>
-                        <button onclick="editDish('${item.id}')" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs" title="Editar">✏️</button>
-                        <button onclick="confirmDeleteDish('${item.id}', '${escapeHtml(item.name)}')" class="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-xs" title="Eliminar">🗑️</button>
+                        <button onclick="openDishModal('${item.id}')" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">✏️</button>
+                        <button onclick="confirmDeleteDish('${item.id}', '${escapeHtml(item.name)}')" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">🗑️</button>
                     </div>
                 </div>
             `).join('');
         }
 
-        window.openDishModal = function() {
-            document.getElementById('dish-modal-title').textContent = 'Nuevo Plato';
-            document.getElementById('dish-id').value = '';
-            document.getElementById('dish-emoji').value = '🦀';
-            document.getElementById('dish-name').value = '';
-            document.getElementById('dish-price').value = '';
-            document.getElementById('dish-category').value = 'Cangrejos';
-            document.getElementById('modal-dish').classList.remove('hidden');
-        };
+        window.openDishModal = function(dishId = null) {
+            const title = document.getElementById('dish-modal-title');
+            const idInput = document.getElementById('dish-id');
+            const emojiInput = document.getElementById('dish-emoji');
+            const nameInput = document.getElementById('dish-name');
+            const priceInput = document.getElementById('dish-price');
+            const catInput = document.getElementById('dish-category');
 
-        window.editDish = function(id) {
-            const item = menuItems.find(m => m.id === id);
-            if (!item) return;
-            document.getElementById('dish-modal-title').textContent = 'Editar Plato';
-            document.getElementById('dish-id').value = item.id;
-            document.getElementById('dish-emoji').value = item.emoji || '🦀';
-            document.getElementById('dish-name').value = item.name;
-            document.getElementById('dish-price').value = item.price;
-            document.getElementById('dish-category').value = item.category || 'Cangrejos';
+            if (dishId) {
+                const dish = menuItems.find(m => m.id === dishId);
+                if (!dish) return;
+                title.textContent = 'Editar Plato';
+                idInput.value = dish.id;
+                emojiInput.value = dish.emoji || '🦀';
+                nameInput.value = dish.name;
+                priceInput.value = Number(dish.price).toFixed(2);
+                catInput.value = dish.category || 'Cangrejos';
+            } else {
+                title.textContent = 'Nuevo Plato';
+                idInput.value = '';
+                emojiInput.value = '🦀';
+                nameInput.value = '';
+                priceInput.value = '';
+                catInput.value = 'Cangrejos';
+            }
             document.getElementById('modal-dish').classList.remove('hidden');
         };
 
@@ -2223,80 +2622,72 @@
 
         window.saveDish = async function(event) {
             event.preventDefault();
-            const existingId = document.getElementById('dish-id').value;
-            const id = existingId || ('m_' + Date.now());
-            const existingItem = menuItems.find(m => m.id === id);
+            const existingId = document.getElementById('dish-id').value.trim();
+            const id = existingId || ('dish_' + Date.now());
+            const existingDish = existingId ? menuItems.find(m => m.id === existingId) : null;
 
             const dishData = {
                 id,
                 emoji: document.getElementById('dish-emoji').value.trim() || '🦀',
                 name: document.getElementById('dish-name').value.trim(),
-                price: Number(parseFloat(document.getElementById('dish-price').value).toFixed(2)) || 0,
+                price: parseFloat(document.getElementById('dish-price').value) || 0,
                 category: document.getElementById('dish-category').value,
-                available: existingItem ? existingItem.available !== false : true
+                available: existingDish ? existingDish.available !== false : true
             };
 
             try {
                 if (isCloudActive && db) {
                     await setDoc(doc(db, 'pepe_cangrejo_menu', id), dishData);
                 } else {
-                    if (existingId) {
-                        const idx = menuItems.findIndex(m => m.id === id);
-                        if (idx !== -1) menuItems[idx] = dishData;
-                    } else {
-                        menuItems.push(dishData);
-                    }
+                    const idx = menuItems.findIndex(m => m.id === id);
+                    if (idx >= 0) menuItems[idx] = dishData;
+                    else menuItems.push(dishData);
                     saveLocalData();
-                    renderCategoryTabs();
-                    renderMenuGrid();
-                    renderAdminMenu();
+                    renderAll();
                 }
                 closeDishModal();
-                showToast('Plato guardado en el menú', '✅');
+                showToast(existingId ? 'Plato actualizado' : 'Nuevo plato agregado', '🦀');
             } catch (e) {
                 console.error('Error guardando plato:', e);
-                showToast('Error al guardar plato', '❌');
+                showToast('Error al guardar el plato', '❌');
             }
         };
 
-        window.toggleDishAvailability = async function(id) {
-            const item = menuItems.find(m => m.id === id);
-            if (!item) return;
-            const nextState = item.available === false ? true : false;
+        window.toggleDishAvailability = async function(dishId) {
+            const dish = menuItems.find(m => m.id === dishId);
+            if (!dish) return;
+            const newAvail = dish.available === false ? true : false;
             try {
                 if (isCloudActive && db) {
-                    await updateDoc(doc(db, 'pepe_cangrejo_menu', id), { available: nextState });
+                    await updateDoc(doc(db, 'pepe_cangrejo_menu', dishId), { available: newAvail });
                 } else {
-                    item.available = nextState;
+                    dish.available = newAvail;
                     saveLocalData();
-                    renderMenuGrid();
-                    renderAdminMenu();
+                    renderAll();
                 }
-                showToast(nextState ? 'Plato disponible' : 'Plato marcado como agotado', nextState ? '✅' : '🚫');
+                showToast(newAvail ? 'Plato disponible' : 'Marcado como agotado', newAvail ? '✅' : '⏸️');
             } catch (e) {
                 console.error('Error cambiando disponibilidad:', e);
             }
         };
 
-        window.confirmDeleteDish = function(id, name) {
+        window.confirmDeleteDish = function(dishId, dishName) {
             openConfirmModal(
-                `¿Eliminar "${name}"?`,
-                'Se quitará de tu menú para todos los celulares.',
+                `¿Eliminar "${dishName}"?`,
+                'Este plato desaparecerá del menú.',
                 async () => {
                     try {
                         if (isCloudActive && db) {
-                            await deleteDoc(doc(db, 'pepe_cangrejo_menu', id));
+                            await deleteDoc(doc(db, 'pepe_cangrejo_menu', dishId));
                         } else {
-                            menuItems = menuItems.filter(m => m.id !== id);
+                            menuItems = menuItems.filter(m => m.id !== dishId);
                             saveLocalData();
-                            renderCategoryTabs();
-                            renderMenuGrid();
-                            renderAdminMenu();
+                            renderAll();
                         }
                         showToast('Plato eliminado', '🗑️');
                     } catch (e) {
                         console.error('Error eliminando plato:', e);
-                        showToast('Error al eliminar plato', '❌');
+                        showToast('No se pudo eliminar', '❌');
                     }
                 }
             );
@@ -2305,411 +2696,27 @@
         // ==========================================
         // MODAL DE CONFIRMACIÓN PERSONALIZADO
         // ==========================================
-        let confirmCallback = null;
+        let pendingConfirmAction = null;
 
         function openConfirmModal(title, message, onConfirm) {
             document.getElementById('confirm-title').textContent = title;
             document.getElementById('confirm-message').textContent = message;
-            confirmCallback = onConfirm;
+            pendingConfirmAction = onConfirm;
+            document.getElementById('confirm-ok-btn').onclick = async () => {
+                const action = pendingConfirmAction;
+                closeConfirmModal();
+                if (action) await action();
+            };
             document.getElementById('modal-confirm').classList.remove('hidden');
         }
 
         window.closeConfirmModal = function() {
+            pendingConfirmAction = null;
             document.getElementById('modal-confirm').classList.add('hidden');
-            confirmCallback = null;
-        };
-
-        document.getElementById('confirm-ok-btn').addEventListener('click', async () => {
-            const cb = confirmCallback;
-            closeConfirmModal();
-            if (cb) await cb();
-        });
-
-        // ==========================================
-        // RENDER GENERAL Y ARRANQUE
-        // ==========================================
-        // CONTROL DE MESAS (1 AL 9) Y CRONÓMETRO 15 MIN
-        // ==========================================
-        function getTableState(tableNum) {
-            const tableOrders = orders.filter(o =>
-                Number(o.tableNumber) === tableNum &&
-                o.tableCleared !== true &&
-                isToday(o.createdAt)
-            );
-
-            if (tableOrders.length === 0) {
-                return { status: 'libre', orders: [], total: 0, startTime: null };
-            }
-
-            const total = tableOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
-            const activeKitchenOrders = tableOrders.filter(o => o.status === 'pendiente' || o.status === 'preparando');
-
-            if (activeKitchenOrders.length > 0) {
-                // Tomar el pedido activo más antiguo de la mesa para el cronómetro
-                const oldestTime = activeKitchenOrders.reduce((min, o) => {
-                    const t = new Date(o.createdAt).getTime();
-                    return t < min ? t : min;
-                }, Infinity);
-                return { status: 'preparando', orders: tableOrders, activeOrders: activeKitchenOrders, total, startTime: oldestTime };
-            }
-
-            return { status: 'despachado', orders: tableOrders, activeOrders: [], total, startTime: null };
-        }
-
-        function formatElapsedMMSS(seconds) {
-            const safeSec = Math.max(0, Math.floor(seconds));
-            const mins = Math.floor(safeSec / 60);
-            const secs = safeSec % 60;
-            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-        }
-
-        // Calcula color progresivo del botón y la barra (de cálido suave -> naranja -> rojo intenso en 15 min)
-        function getProgressiveRedStyle(elapsedSeconds) {
-            const ratio = Math.min(1, Math.max(0, elapsedSeconds / TABLE_TIMER_MAX_SECONDS));
-
-            let r, g, b;
-            if (ratio < 0.5) {
-                // 0% a 50%: blanco cálido (#fffbeb) -> naranja suave (#fdba74)
-                const t = ratio / 0.5;
-                r = Math.round(255 + (253 - 255) * t);
-                g = Math.round(251 + (186 - 251) * t);
-                b = Math.round(235 + (116 - 235) * t);
-            } else {
-                // 50% a 100%: naranja suave (#fdba74) -> rojo intenso (#dc2626)
-                const t = (ratio - 0.5) / 0.5;
-                r = Math.round(253 + (220 - 253) * t);
-                g = Math.round(186 + (38 - 186) * t);
-                b = Math.round(116 + (38 - 116) * t);
-            }
-
-            // Color de la barra interna: ámbar -> naranja -> rojo oscuro
-            const barR = Math.round(245 + (220 - 245) * ratio);
-            const barG = Math.round(158 + (38 - 158) * ratio);
-            const barB = Math.round(11 + (38 - 11) * ratio);
-
-            const isDark = ratio >= 0.72;
-            return {
-                ratio,
-                percent: Math.min(100, Math.round(ratio * 100)),
-                bgColor: `rgb(${r}, ${g}, ${b})`,
-                borderColor: `rgb(${barR}, ${barG}, ${barB})`,
-                barColor: `rgb(${barR}, ${barG}, ${barB})`,
-                textColor: isDark ? '#ffffff' : '#1e293b',
-                subTextColor: isDark ? 'rgba(255,255,255,0.9)' : '#7c2d12',
-                isOvertime: elapsedSeconds >= TABLE_TIMER_MAX_SECONDS
-            };
-        }
-
-        function renderPosTablePicker() {
-            const container = document.getElementById('pos-table-buttons');
-            const badge = document.getElementById('pos-selected-table-badge');
-            if (!container) return;
-
-            if (selectedTableNumber) {
-                badge.textContent = `Mesa ${selectedTableNumber}`;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-
-            let html = '';
-            for (let n = 1; n <= TOTAL_TABLES; n++) {
-                const state = getTableState(n);
-                const isSelected = selectedTableNumber === n;
-                let btnClasses = 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
-                let dot = '';
-
-                if (isSelected) {
-                    btnClasses = 'bg-red-600 text-white border-red-600 shadow-sm';
-                } else if (state.status === 'preparando') {
-                    btnClasses = 'bg-orange-50 text-orange-800 border-orange-300';
-                    dot = '⏱️';
-                } else if (state.status === 'despachado') {
-                    btnClasses = 'bg-emerald-50 text-emerald-800 border-emerald-300';
-                    dot = '🟢';
-                }
-
-                html += `
-                    <button type="button" onclick="selectTableFromPos(${n})"
-                        class="px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 transition ${btnClasses}">
-                        M${n}${dot ? ' ' + dot : ''}
-                    </button>
-                `;
-            }
-            container.innerHTML = html;
-        }
-
-        window.selectTableFromPos = function(tableNum) {
-            if (selectedTableNumber === tableNum) {
-                selectedTableNumber = null;
-                const custInput = document.getElementById('order-customer');
-                if (custInput.value.trim() === `Mesa ${tableNum}`) custInput.value = '';
-            } else {
-                selectedTableNumber = tableNum;
-                const custInput = document.getElementById('order-customer');
-                if (!custInput.value.trim() || /^Mesa\s+\d+$/i.test(custInput.value.trim())) {
-                    custInput.value = `Mesa ${tableNum}`;
-                }
-            }
-            renderPosTablePicker();
-        };
-
-        window.startOrderForTable = function(tableNum) {
-            setOrderType('Mesa');
-            selectedTableNumber = tableNum;
-            document.getElementById('order-customer').value = `Mesa ${tableNum}`;
-            renderPosTablePicker();
-            closeTableDetailModal();
-            switchTab('pos');
-            showToast(`Mesa ${tableNum} seleccionada`, '🪑');
-        };
-
-        window.renderTablesView = function() {
-            const grid = document.getElementById('tables-grid');
-            const navBadge = document.getElementById('nav-tables-badge');
-            let occupiedCount = 0;
-
-            let html = '';
-            const nowMs = Date.now();
-
-            for (let n = 1; n <= TOTAL_TABLES; n++) {
-                const state = getTableState(n);
-                if (state.status !== 'libre') occupiedCount++;
-
-                if (state.status === 'libre') {
-                    html += `
-                        <button type="button" onclick="startOrderForTable(${n})"
-                            class="bg-white hover:bg-slate-50 active:scale-95 border-2 border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col items-center justify-between min-h-[132px] transition text-center">
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wide">Libre</span>
-                            <div class="my-1">
-                                <span class="text-2xl sm:text-3xl block">🪑</span>
-                                <span class="font-black text-base sm:text-lg text-slate-800">Mesa ${n}</span>
-                            </div>
-                            <span class="w-full py-1 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold">
-                                + Tomar Pedido
-                            </span>
-                        </button>
-                    `;
-                } else if (state.status === 'preparando') {
-                    const elapsedSec = Math.max(0, Math.floor((nowMs - state.startTime) / 1000));
-                    const style = getProgressiveRedStyle(elapsedSec);
-
-                    html += `
-                        <div id="table-card-${n}" onclick="openTableDetailModal(${n})"
-                            style="background-color: ${style.bgColor}; border-color: ${style.borderColor}; color: ${style.textColor};"
-                            class="cursor-pointer active:scale-[0.98] border-2 rounded-2xl p-2.5 sm:p-3.5 shadow-sm flex flex-col justify-between min-h-[132px] transition-colors duration-500 ${style.isOvertime ? 'animate-new-order' : ''}">
-                            <div class="flex items-center justify-between gap-1">
-                                <span id="table-sub-${n}" style="color: ${style.subTextColor};" class="text-[10px] font-extrabold uppercase">
-                                    ${style.isOvertime ? '⚠️ Demorado' : '🔥 Preparando'}
-                                </span>
-                                <span class="text-[11px] font-black">${formatMoney(state.total)}</span>
-                            </div>
-
-                            <div class="text-center my-1">
-                                <span class="font-black text-base sm:text-lg leading-tight block">Mesa ${n}</span>
-                                <span style="color: ${style.subTextColor};" class="text-[10px] font-semibold block truncate">
-                                    ${state.orders.length} ${state.orders.length === 1 ? 'pedido' : 'pedidos'}
-                                </span>
-                            </div>
-
-                            <!-- Barrita de cronómetro de 15 minutos -->
-                            <div class="bg-white/95 rounded-xl p-1.5 shadow-sm space-y-1">
-                                <div class="flex items-center justify-between text-[10px] font-black text-slate-700 px-0.5">
-                                    <span id="table-timer-${n}">⏱️ ${formatElapsedMMSS(elapsedSec)}</span>
-                                    <span class="text-slate-400">15:00</span>
-                                </div>
-                                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                                    <div id="table-bar-${n}"
-                                        style="width: ${style.percent}%; background-color: ${style.barColor};"
-                                        class="h-full rounded-full transition-all duration-500"></div>
-                                </div>
-                            </div>
-
-                            <!-- Botón de Alarma Urgente para Cocina -->
-                            <button type="button" onclick="event.stopPropagation(); triggerUrgentTableAlert(${n})"
-                                class="mt-1.5 w-full py-1.5 px-2 rounded-xl bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[10px] font-black shadow-sm transition flex items-center justify-center gap-1 border border-red-400/50">
-                                🚨 Apurar
-                            </button>
-                        </div>
-                    `;
-                } else {
-                    // Estado: despachado (VERDE hasta marcar desocupada)
-                    html += `
-                        <div onclick="openTableDetailModal(${n})"
-                            class="cursor-pointer bg-emerald-500 hover:bg-emerald-600 border-2 border-emerald-600 text-white rounded-2xl p-2.5 sm:p-3.5 shadow-md flex flex-col justify-between min-h-[132px] transition">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-[10px] font-extrabold uppercase text-emerald-100">✅ Servida</span>
-                                <span class="text-[11px] font-black">${formatMoney(state.total)}</span>
-                            </div>
-
-                            <div class="text-center my-1">
-                                <span class="font-black text-base sm:text-lg leading-tight block">Mesa ${n}</span>
-                                <span class="text-[10px] font-semibold text-emerald-100 block">Comiendo</span>
-                            </div>
-
-                            <button type="button" onclick="event.stopPropagation(); freeTable(${n})"
-                                class="w-full py-1.5 px-2 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 active:scale-95 text-[11px] font-black shadow-sm transition">
-                                🧹 Desocupar
-                            </button>
-                        </div>
-                    `;
-                }
-            }
-
-            if (grid) grid.innerHTML = html;
-
-            if (navBadge) {
-                if (occupiedCount > 0) {
-                    navBadge.textContent = occupiedCount;
-                    navBadge.classList.remove('hidden');
-                } else {
-                    navBadge.classList.add('hidden');
-                }
-            }
-        };
-
-        // Actualiza los cronómetros y el rojo progresivo cada segundo sin parpadeos
-        function updateTableTimers() {
-            if (activeTab !== 'tables') return;
-            const nowMs = Date.now();
-            for (let n = 1; n <= TOTAL_TABLES; n++) {
-                const state = getTableState(n);
-                if (state.status !== 'preparando' || !state.startTime) continue;
-
-                const card = document.getElementById(`table-card-${n}`);
-                const timerEl = document.getElementById(`table-timer-${n}`);
-                const barEl = document.getElementById(`table-bar-${n}`);
-                const subEl = document.getElementById(`table-sub-${n}`);
-                if (!card || !timerEl || !barEl) continue;
-
-                const elapsedSec = Math.max(0, Math.floor((nowMs - state.startTime) / 1000));
-                const style = getProgressiveRedStyle(elapsedSec);
-
-                card.style.backgroundColor = style.bgColor;
-                card.style.borderColor = style.borderColor;
-                card.style.color = style.textColor;
-                if (style.isOvertime) card.classList.add('animate-new-order');
-
-                if (subEl) {
-                    subEl.style.color = style.subTextColor;
-                    subEl.textContent = style.isOvertime ? '⚠️ Demorado' : '🔥 Preparando';
-                }
-                timerEl.textContent = `⏱️ ${formatElapsedMMSS(elapsedSec)}`;
-                barEl.style.width = `${style.percent}%`;
-                barEl.style.backgroundColor = style.barColor;
-            }
-        }
-
-        window.openTableDetailModal = function(tableNum) {
-            const state = getTableState(tableNum);
-            if (state.status === 'libre') {
-                startOrderForTable(tableNum);
-                return;
-            }
-
-            document.getElementById('table-modal-title').textContent = `Mesa ${tableNum}`;
-            document.getElementById('table-modal-status').textContent =
-                state.status === 'preparando'
-                    ? `🔥 En preparación • Total acumulado: ${formatMoney(state.total)}`
-                    : `✅ Despachada (Comiendo) • Total acumulado: ${formatMoney(state.total)}`;
-
-            const bodyEl = document.getElementById('table-modal-body');
-            bodyEl.innerHTML = state.orders.map(order => `
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="font-black text-slate-900 text-sm">#${order.orderNumber}</span>
-                            <span class="text-[10px] px-2 py-0.5 rounded-md font-bold ${
-                                order.status === 'despachado' ? 'bg-emerald-100 text-emerald-700' :
-                                order.status === 'preparando' ? 'bg-amber-100 text-amber-700' : 'bg-orange-100 text-orange-700'
-                            }">${order.status.toUpperCase()}</span>
-                        </div>
-                        <span class="font-black text-sm text-slate-800">${formatMoney(order.total)}</span>
-                    </div>
-                    <div class="text-xs text-slate-600 space-y-0.5">
-                        ${(order.items || []).map(i => `<div>• <strong>${i.qty}x</strong> ${escapeHtml(i.name)}</div>`).join('')}
-                    </div>
-                    ${order.notes ? `<p class="text-[11px] text-amber-800 bg-amber-50 p-1.5 rounded-lg">📌 ${escapeHtml(order.notes)}</p>` : ''}
-                    <div class="flex items-center justify-between pt-1 border-t border-slate-200/70">
-                        <span class="text-[11px] text-slate-400">⏰ ${formatTime(order.createdAt)} • ${escapeHtml(order.paymentMethod)}</span>
-                        <button type="button" onclick="closeTableDetailModal(); openReceiptById('${order.id}')" class="text-xs font-bold text-blue-600 hover:underline">
-                            🧾 Ver Recibo
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-
-            const urgentBtn = document.getElementById('table-modal-urgent-btn');
-            if (state.status === 'preparando') {
-                urgentBtn.classList.remove('hidden');
-                urgentBtn.onclick = () => triggerUrgentTableAlert(tableNum);
-            } else {
-                urgentBtn.classList.add('hidden');
-            }
-
-            document.getElementById('table-modal-add-btn').onclick = () => startOrderForTable(tableNum);
-            document.getElementById('table-modal-free-btn').onclick = () => freeTable(tableNum);
-            document.getElementById('modal-table-detail').classList.remove('hidden');
-        };
-
-        window.closeTableDetailModal = function() {
-            document.getElementById('modal-table-detail').classList.add('hidden');
-        };
-
-        window.triggerUrgentTableAlert = async function(tableNum) {
-            const state = getTableState(tableNum);
-            const activeOrders = state.activeOrders || [];
-            if (activeOrders.length === 0) return;
-
-            const alertTs = Date.now();
-            playUrgentAlarmSound();
-
-            try {
-                for (const ord of activeOrders) {
-                    knownOrderUrgentAlerts.set(ord.id, alertTs);
-                    if (isCloudActive && db) {
-                        await updateDoc(doc(db, 'pepe_cangrejo_orders', ord.id), { urgentAlertAt: alertTs });
-                    } else {
-                        ord.urgentAlertAt = alertTs;
-                    }
-                }
-                if (!isCloudActive) {
-                    saveLocalData();
-                    renderAll();
-                }
-                showToast(`🚨 Alarma urgente enviada a cocina para Mesa ${tableNum}`, '🚨');
-            } catch (e) {
-                console.error('Error enviando alarma urgente:', e);
-                showToast('Error al enviar alarma urgente', '❌');
-            }
-        };
-
-        window.freeTable = async function(tableNum) {
-            const state = getTableState(tableNum);
-            if (state.orders.length === 0) return;
-
-            try {
-                for (const ord of state.orders) {
-                    if (isCloudActive && db) {
-                        await updateDoc(doc(db, 'pepe_cangrejo_orders', ord.id), { tableCleared: true });
-                    } else {
-                        ord.tableCleared = true;
-                    }
-                }
-                if (!isCloudActive) {
-                    saveLocalData();
-                    renderAll();
-                }
-                closeTableDetailModal();
-                showToast(`Mesa ${tableNum} marcada como desocupada`, '⬜');
-            } catch (e) {
-                console.error('Error desocupando mesa:', e);
-                showToast('Error al desocupar la mesa', '❌');
-            }
         };
 
         // ==========================================
-        // RENDER GENERAL Y ARRANQUE
+        // RENDERIZADO GENERAL Y ARRANQUE
         // ==========================================
         function renderAll() {
             renderCategoryTabs();
@@ -2722,10 +2729,18 @@
             updateFloatingCartBar();
         }
 
+        // Actualizar cronómetros de las mesas cada segundo
+        setInterval(() => {
+            if (activeTab === 'tables') {
+                renderTablesView();
+            }
+        }, 1000);
+
+        // Inicio de la aplicación
         setupAutoUnlockAudio();
+        loadLocalData();
         renderAll();
         initFirebase();
-        setInterval(updateTableTimers, 1000);
     </script>
 </body>
 </html>
