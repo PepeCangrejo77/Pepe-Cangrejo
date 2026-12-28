@@ -308,14 +308,19 @@
         <!-- VISTA 4: ADMINISTRAR MENÚ                  -->
         <!-- ========================================== -->
         <section id="view-menu" class="hidden space-y-4">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="font-extrabold text-lg text-slate-800">🦀 Menú de Pepe Cangrejo</h2>
                     <p class="text-xs text-slate-500">Agrega, edita o cambia el precio de tus platos.</p>
                 </div>
-                <button onclick="openDishModal()" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
-                    <span>➕</span> Nuevo Plato
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="restoreDefaultMenu()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-bold rounded-xl transition flex items-center gap-1.5" title="Cargar los platos base de Pepe Cangrejo">
+                        <span>🔄</span> Cargar Menú Base
+                    </button>
+                    <button onclick="openDishModal()" class="px-4 py-2.5 bg-red-600 hover:bg-red-700 active:scale-95 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <span>➕</span> Nuevo Plato
+                    </button>
+                </div>
             </div>
 
             <div id="admin-menu-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
@@ -620,19 +625,19 @@
         // MENÚ INICIAL DE PEPE CANGREJO
         // ==========================================
         const DEFAULT_MENU = [
-            { id: 'm1', name: 'Cangrejo Criollo (Unidad)', price: 3.50, category: 'Cangrejos', emoji: '🦀', available: true },
-            { id: 'm2', name: 'Plancha de 4 Cangrejos', price: 12.00, category: 'Cangrejos', emoji: '🦀', available: true },
-            { id: 'm3', name: 'Cangrejo al Ajillo', price: 7.50, category: 'Cangrejos', emoji: '🧄', available: true },
-            { id: 'm4', name: 'Encocado de Cangrejo', price: 8.50, category: 'Cangrejos', emoji: '🥥', available: true },
-            { id: 'm5', name: 'Arroz con Cangrejo', price: 7.00, category: 'Mariscos', emoji: '🍛', available: true },
-            { id: 'm6', name: 'Ceviche de Camarón', price: 6.50, category: 'Mariscos', emoji: '🍤', available: true },
-            { id: 'm7', name: 'Arroz Marinero', price: 8.00, category: 'Mariscos', emoji: '🥘', available: true },
-            { id: 'm8', name: 'Encebollado Especial', price: 4.50, category: 'Platos Fuertes', emoji: '🍲', available: true },
-            { id: 'm9', name: 'Porción de Patacones', price: 2.00, category: 'Extras', emoji: '🍌', available: true },
-            { id: 'm10', name: 'Porción de Maduro / Salsa', price: 1.50, category: 'Extras', emoji: '🥗', available: true },
-            { id: 'm11', name: 'Cola Personal', price: 1.00, category: 'Bebidas', emoji: '🥤', available: true },
-            { id: 'm12', name: 'Cerveza Helada', price: 2.50, category: 'Bebidas', emoji: '🍺', available: true },
-            { id: 'm13', name: 'Jugo Natural', price: 1.50, category: 'Bebidas', emoji: '🍹', available: true }
+            { id: 'm1', name: 'Cangrejo', price: 3.50, category: 'Cangrejos', emoji: '🦀', available: true },
+            { id: 'm2', name: 'Combo de Cangrejos', price: 12.00, category: 'Cangrejos', emoji: '🦀', available: true },
+            { id: 'm3', name: 'Cangrejo con Camarón', price: 9.50, category: 'Cangrejos', emoji: '🦐', available: true },
+            { id: 'm4', name: 'Encebollado Normal', price: 3.50, category: 'Platos Fuertes', emoji: '🍲', available: true },
+            { id: 'm5', name: 'Encebollado Mixto (Solo Camarón)', price: 5.00, category: 'Platos Fuertes', emoji: '🍤', available: true },
+            { id: 'm6', name: 'Encebollado Mixto (Concha y Camarón)', price: 6.00, category: 'Platos Fuertes', emoji: '🐚', available: true },
+            { id: 'm7', name: 'Ceviche de Camarón', price: 6.50, category: 'Mariscos', emoji: '🍤', available: true },
+            { id: 'm8', name: 'Encocado de Langostino', price: 9.50, category: 'Mariscos', emoji: '🥥', available: true },
+            { id: 'm9', name: 'Tilapia Frita', price: 6.50, category: 'Platos Fuertes', emoji: '🐟', available: true },
+            { id: 'm10', name: 'Cola Personal', price: 1.00, category: 'Bebidas', emoji: '🥤', available: true },
+            { id: 'm11', name: 'Cola de 1 Litro', price: 2.00, category: 'Bebidas', emoji: '🍾', available: true },
+            { id: 'm12', name: 'Cerveza', price: 2.50, category: 'Bebidas', emoji: '🍺', available: true },
+            { id: 'm13', name: 'Jugo', price: 1.50, category: 'Bebidas', emoji: '🍹', available: true }
         ];
 
         // ==========================================
@@ -2688,6 +2693,34 @@
                     } catch (e) {
                         console.error('Error eliminando plato:', e);
                         showToast('No se pudo eliminar', '❌');
+                    }
+                }
+            );
+        };
+
+        window.restoreDefaultMenu = function() {
+            openConfirmModal(
+                '¿Cargar menú base de Pepe Cangrejo?',
+                'Se agregarán todos tus platos y bebidas principales (puedes editar sus precios luego).',
+                async () => {
+                    try {
+                        if (isCloudActive && db) {
+                            for (const item of DEFAULT_MENU) {
+                                await setDoc(doc(db, 'pepe_cangrejo_menu', item.id), item);
+                            }
+                        } else {
+                            DEFAULT_MENU.forEach(item => {
+                                const idx = menuItems.findIndex(m => m.id === item.id);
+                                if (idx >= 0) menuItems[idx] = { ...item };
+                                else menuItems.push({ ...item });
+                            });
+                            saveLocalData();
+                            renderAll();
+                        }
+                        showToast('Menú base cargado correctamente', '🦀');
+                    } catch (e) {
+                        console.error('Error restaurando menú base:', e);
+                        showToast('No se pudo cargar el menú base', '❌');
                     }
                 }
             );
